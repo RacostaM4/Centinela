@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Noctua Security · Centinela — Ciberseguridad y Privacidad On-Device</title>
-  <meta name="description" content="Noctua Security desarrolla herramientas de privacidad local y educación en ciberseguridad. Conoce Centinela: auditoría real on-device para Android sin telemetría ni servidores externos." />
+  <meta name="description" content="Noctua Security desarrolla herramientas de privacidad local y educación en ciberseguridad. Conoce Centinela: 19 auditorías reales on-device y 13 videoguías offline para Android sin telemetría ni servidores externos." />
   <meta property="og:title" content="Noctua Security · Centinela" />
-  <meta property="og:description" content="Auditoría de seguridad y privacidad 100% local (on-device) para Android. Sin telemetría ni servidores externos." />
+  <meta property="og:description" content="Auditoría de seguridad y 13 videoguías contra amenazas reales 100% local (on-device) para Android. Sin telemetría ni servidores externos." />
   <meta property="og:image" content="https://racostam4.github.io/Centinela/assets/centinela-banner.jpg" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -36,10 +36,10 @@
       <nav aria-label="Navegación principal">
         <ul class="nav-links">
           <li><a href="#centinela">Centinela</a></li>
-          <li><a href="#privacidad">On-Device</a></li>
-          <li><a href="#caracteristicas">Características</a></li>
+          <li><a href="#amenazas">Videoguías</a></li>
+          <li><a href="#caracteristicas">Auditoría</a></li>
+          <li><a href="#rangos">Rangos</a></li>
           <li><a href="#roadmap">Roadmap</a></li>
-          <li><a href="#empresa">Noctua Security</a></li>
           <li><a href="privacy.html">Privacidad</a></li>
         </ul>
       </nav>
@@ -60,7 +60,7 @@
           <p class="hero-lead">
             Construimos un ecosistema de herramientas de seguridad local y educación digital accesible.
             Nuestra primera aplicación, <strong>Centinela</strong>, audita la configuración real de tu teléfono Android
-            sin recopilar datos, sin telemetría y sin servidores externos.
+            e integra <strong>13 videoguías explicativas 100% offline</strong> sin recopilar datos ni conectarse a servidores.
           </p>
 
           <div class="hero-actions">
@@ -78,40 +78,34 @@
           <div class="metrics">
             <div class="metric-card">
               <div class="metric-value">19</div>
-              <div class="metric-label">Auditorías nativas activas</div>
+              <div class="metric-label">Auditorías nativas reales</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value">13</div>
+              <div class="metric-label">Videoguías MP4 offline</div>
             </div>
             <div class="metric-card">
               <div class="metric-value">5 / 5</div>
-              <div class="metric-label">Niveles completos</div>
+              <div class="metric-label">Rangos con emblemas</div>
             </div>
             <div class="metric-card">
               <div class="metric-value">0</div>
               <div class="metric-label">Permisos de Internet</div>
             </div>
-            <div class="metric-card">
-              <div class="metric-value">MIT</div>
-              <div class="metric-label">Código abierto auditable</div>
-            </div>
           </div>
         </div>
 
         <div class="hero-visual" aria-label="Emblema de Centinela">
-          <svg width="164" height="164" viewBox="0 0 108 108" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M54 16L82 26V52C82 70 70 84 54 91C38 84 26 70 26 52V26L54 16Z" fill="#0B1928" stroke="#38BDF8" stroke-width="3.6" stroke-linejoin="miter"/>
-            <path d="M54 22L76 30V52C76 66.5 66 78 54 84C42 78 32 66.5 32 52V30L54 22Z" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.6"/>
-            <path d="M29 30L49 41L54 38L59 41L79 30" stroke="#F1F5F9" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
-            <circle cx="43" cy="47" r="7.5" stroke="#F1F5F9" stroke-width="2.5"/>
-            <circle cx="65" cy="47" r="7.5" stroke="#F1F5F9" stroke-width="2.5"/>
-            <circle cx="43" cy="47" r="4.2" stroke="#38BDF8" stroke-width="2"/>
-            <circle cx="65" cy="47" r="4.2" stroke="#38BDF8" stroke-width="2"/>
-            <circle cx="43" cy="47" r="2" fill="#F1F5F9"/>
-            <circle cx="65" cy="47" r="2" fill="#F1F5F9"/>
-            <path d="M54 50L49.5 56L54 63L58.5 56Z" fill="#F1F5F9"/>
-            <path d="M28 53C35 66 43 74 54 81M80 53C73 66 65 74 54 81" stroke="#F1F5F9" stroke-width="2.4" stroke-linecap="round"/>
-          </svg>
+          <img src="assets/rank-5-gran-buho.png" alt="Emblema oficial de Centinela Gran Búho" width="164" height="164" />
           <div class="app-name">CENTINELA</div>
           <p class="motto">“La sabiduría es tu mejor defensa”</p>
           <div class="sub-brand">By Noctua Security</div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="banner-showcase">
+          <img src="assets/centinela-banner.jpg" alt="Presentación gráfica de Centinela — La sabiduría es tu mejor defensa" />
         </div>
       </div>
     </section>
@@ -123,8 +117,8 @@
         <h2 class="section-title">¿Qué es Centinela y para quién está pensada?</h2>
         <p class="section-desc">
           Centinela es una aplicación móvil nativa para Android (desarrollada en Kotlin y Jetpack Compose)
-          que combina <strong>auditoría técnica real del sistema operativo</strong> con <strong>educación práctica paso a paso</strong>.
-          A diferencia de listas manuales o herramientas pasivas, Centinela verifica directamente mediante APIs nativas
+          que combina <strong>auditoría técnica real del sistema operativo</strong> con <strong>educación visual paso a paso</strong>.
+          A diferencia de listas manuales o herramientas pasivas, verifica directamente mediante APIs nativas
           si tu teléfono está realmente protegido.
         </p>
 
@@ -134,7 +128,7 @@
             <h3>Protección clara sin jerga técnica</h3>
             <p>
               Pensada para cualquier persona que desea resguardar sus cuentas bancarias, fotos, chats y privacidad
-              móvil con explicaciones claras de <em>por qué importa</em> cada ajuste y <em>cómo corregirlo paso a paso</em>.
+              móvil con ejemplos sencillos, videos cortos integrados y guías directas a los ajustes de Android.
             </p>
           </article>
 
@@ -143,7 +137,7 @@
             <h3>Diagnóstico verificable y real</h3>
             <p>
               Ideal para quienes buscan medir objetivamente la postura de seguridad de su dispositivo Android,
-              adoptar estándares como DNS cifrado, gestores de contraseñas, 2FA sin SMS y revisar permisos anómalos.
+              adoptar DNS cifrado, gestores de contraseñas, 2FA sin SMS, teclado offline y revisar permisos anómalos.
             </p>
           </article>
 
@@ -151,8 +145,8 @@
             <span class="pill pill-cyan">Familias y comunidades</span>
             <h3>Cultura de higiene digital</h3>
             <p>
-              Diseñada para convertir la seguridad en un hábito sostenible: reducir riesgos de robo físico,
-              <em>phishing</em>, <em>SIM Swapping</em> y aplicaciones maliciosas mediante progresión guiada.
+              Diseñada para convertir la seguridad en un hábito sostenible: prevenir robo físico,
+              <em>phishing</em>, <em>SIM Swapping</em>, fraude bancario y apps maliciosas mediante progresión guiada.
             </p>
           </article>
         </div>
@@ -168,8 +162,8 @@
             <h2 class="section-title">100% On-Device. Cero telemetría.</h2>
             <p style="color: var(--text-secondary); margin-bottom: 18px; font-size: 0.95rem;">
               Una aplicación de ciberseguridad no debería pedirte que confíes ciegamente en servidores externos.
-              En Centinela, toda la auditoría, el cálculo de rangos, el generador de contraseñas y la generación de tarjetas
-              ocurren exclusivamente dentro de tu teléfono.
+              En Centinela, toda la auditoría, los 13 videos explicativos, la voz narrada, el generador de contraseñas
+              y el limpiador EXIF ocurren exclusivamente dentro de tu teléfono.
             </p>
             <a class="btn btn-primary" href="privacy.html">Leer Política de Privacidad completa</a>
           </div>
@@ -196,25 +190,234 @@
       </div>
     </section>
 
-    <!-- Características actuales dentro de la app -->
+    <!-- NUEVA SECCIÓN GRÁFICA: Sabiduría Digital — 13 Videoguías Offline -->
+    <section id="amenazas">
+      <div class="container">
+        <div class="section-kicker">Sabiduría Digital · 100% Offline</div>
+        <h2 class="section-title">13 Videoguías integradas contra Amenazas Reales</h2>
+        <p class="section-desc">
+          Cada amenaza cuenta con su <strong>emblema propio</strong> y un <strong>video MP4 integrado en la app</strong>
+          (con opción de <strong>narración por voz en español offline</strong>) que traduce los tecnicismos en ejemplos cotidianos,
+          explica los riesgos reales y muestra cómo protegerte en Android.
+        </p>
+
+        <!-- Galería visual con capturas reales extraídas de los videos MP4 de la app -->
+        <div class="video-gallery">
+          <figure class="video-frame">
+            <img src="assets/video-phishing-intro.png" alt="Captura del video integrado de Phishing en Centinela" loading="lazy" />
+            <figcaption class="video-caption">
+              <strong>01 · Intro visual con logo de amenaza</strong>
+              <span>Phishing · MP4 Offline</span>
+            </figcaption>
+          </figure>
+          <figure class="video-frame">
+            <img src="assets/video-sim-que-es.png" alt="Captura del video de SIM Swapping explicando qué es con ejemplo cotidiano" loading="lazy" />
+            <figcaption class="video-caption">
+              <strong>02 · ¿Qué es? + Ejemplo cotidiano</strong>
+              <span>SIM Swapping · MP4 Offline</span>
+            </figcaption>
+          </figure>
+          <figure class="video-frame">
+            <img src="assets/video-fraude-riesgos.png" alt="Captura del video de Fraude Bancario mostrando por qué importa y riesgos" loading="lazy" />
+            <figcaption class="video-caption">
+              <strong>03 · Por qué importa y 3 riesgos reales</strong>
+              <span>Fraude Bancario · MP4 Offline</span>
+            </figcaption>
+          </figure>
+          <figure class="video-frame">
+            <img src="assets/video-ransomware-proteccion.png" alt="Captura del video de Ransomware con pasos concretos de protección en Android" loading="lazy" />
+            <figcaption class="video-caption">
+              <strong>04 · Defensa paso a paso en Android</strong>
+              <span>Ransomware · MP4 Offline</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Catálogo gráfico de las 13 amenazas con su logo real -->
+        <div class="threat-grid">
+          <article class="threat-card">
+            <img class="threat-logo" src="assets/logo-threat-phishing.png" alt="Logo Phishing" loading="lazy" />
+            <div class="threat-meta">
+              <div class="threat-title-row">
+                <h3>Phishing</h3>
+                <span class="sev-badge sev-alta">Alto</span>
+              </div>
+              <p>Engaños por SMS, correo o enlaces clonados para robar claves bancarias y cuentas.</p>
+              <span class="threat-tag">Video MP4 · 0:26 + Voz offline</span>
+            </div>
+          </article>
+
+          <article class="threat-card">
+            <img class="threat-logo" src="assets/logo-threat-sim_swapping.png" alt="Logo SIM Swapping" loading="lazy" />
+            <div class="threat-meta">
+              <div class="threat-title-row">
+                <h3>SIM Swapping</h3>
+                <span class="sev-badge sev-critica">Crítico</span>
+              </div>
+              <p>Robo de tu número telefónico mediante chip clonado para interceptar códigos SMS.</p>
+              <span class="threat-tag">Video MP4 · 0:26 + Voz offline</span>
+            </div>
+          </article>
+
+          <article class="threat-card">
+            <img class="threat-logo" src="assets/logo-threat-malware.png" alt="Logo Malware" loading="lazy" />
+            <div class="threat-meta">
+              <div class="threat-title-row">
+                <h3>Malware</h3>
+                <span class="sev-badge sev-critica">Crítico</span>
+              </div>
+              <p>Software dañino disfrazado de apps gratuitas que espía pantalla, chats y claves.</p>
+              <span class="threat-tag">Video MP4 · 0:26 + Voz offline</span>
+            </div>
+          </article>
+
+          <article class="threat-card">
+            <img class="threat-logo" src="assets/logo-threat-ransomware.png" alt="Logo Ransomware" loading="lazy" />
+            <div class="threat-meta">
+              <div class="threat-title-row">
+                <h3>Ransomware</h3>
+                <span class="sev-badge sev-critica">Crítico</span>
+              </div>
+              <p>Secuestro de fotos, documentos o pantalla entera exigiendo pago de rescate.</p>
+              <span class="threat-tag">Video MP4 · 0:26 + Voz offline</span>
+            </div>
+          </article>
+
+          <article class="threat-card">
+            <img class="threat-logo" src="assets/logo-threat-apnd.png" alt="Logo APND" loading="lazy" />
+            <div class="threat-meta">
+              <div class="threat-title-row">
+                <h3>Apps No Deseadas (APND)</h3>
+                <span class="sev-badge sev-media">Medio</span>
+              </div>
+              <p>Bloatware y PUA que ralentizan el teléfono, gastan batería y recopilan hábitos.</p>
+              <span class="threat-tag">Video MP4 · 0:26 + Voz offline</span>
+            </div>
+          </article>
+
+          <article class="threat-card">
+            <img class="threat-logo" src="assets/logo-threat-adware.png" alt="Logo Adware" loading="lazy" />
+            <div class="threat-meta">
+              <div class="threat-title-row">
+                <h3>Adware</h3>
+                <span class="sev-badge sev-alta">Alto</span>
+              </div>
+              <p>Publicidad invasiva fuera de contexto que abre sitios falsos y estafas.</p>
+              <span class="threat-tag">Video MP4 · 0:26 + Voz offline</span>
+            </div>
+          </article>
+
+          <article class="threat-card">
+            <img class="threat-logo" src="assets/logo-threat-monitorizacion.png" alt="Logo Monitorización y Spyware" loading="lazy" />
+            <div class="threat-meta">
+              <div class="threat-title-row">
+                <h3>Monitorización / Spyware</h3>
+                <span class="sev-badge sev-critica">Crítico</span>
+              </div>
+              <p>Apps espía ocultas que vigilan micrófono, cámara, mensajes y ubicación GPS.</p>
+              <span class="threat-tag">Video MP4 · 0:26 + Voz offline</span>
+            </div>
+          </article>
+
+          <article class="threat-card">
+            <img class="threat-logo" src="assets/logo-threat-ofuscacion.png" alt="Logo Ofuscación" loading="lazy" />
+            <div class="threat-meta">
+              <div class="threat-title-row">
+                <h3>Ofuscación</h3>
+                <span class="sev-badge sev-alta">Alto</span>
+              </div>
+              <p>Código, permisos o enlaces disfrazados para evadir antivirus y engañar al usuario.</p>
+              <span class="threat-tag">Video MP4 · 0:26 + Voz offline</span>
+            </div>
+          </article>
+
+          <article class="threat-card">
+            <img class="threat-logo" src="assets/logo-threat-fraude_bancario.png" alt="Logo Fraude Bancario" loading="lazy" />
+            <div class="threat-meta">
+              <div class="threat-title-row">
+                <h3>Fraude Bancario</h3>
+                <span class="sev-badge sev-critica">Crítico</span>
+              </div>
+              <p>Troyanos que superponen pantallas falsas sobre tu banco para robar NIP y tokens.</p>
+              <span class="threat-tag">Video MP4 · 0:26 + Voz offline</span>
+            </div>
+          </article>
+
+          <article class="threat-card">
+            <img class="threat-logo" src="assets/logo-threat-mineria.png" alt="Logo Minería de Monedas" loading="lazy" />
+            <div class="threat-meta">
+              <div class="threat-title-row">
+                <h3>Minería de Monedas</h3>
+                <span class="sev-badge sev-media">Medio</span>
+              </div>
+              <p>Cryptojacking oculto que exprime el procesador, sobrecalienta y agota la batería.</p>
+              <span class="threat-tag">Video MP4 · 0:26 + Voz offline</span>
+            </div>
+          </article>
+
+          <article class="threat-card">
+            <img class="threat-logo" src="assets/logo-threat-apps_ocultas.png" alt="Logo Apps Ocultas" loading="lazy" />
+            <div class="threat-meta">
+              <div class="threat-title-row">
+                <h3>Apps Ocultas</h3>
+                <span class="sev-badge sev-critica">Crítico</span>
+              </div>
+              <p>Aplicaciones sin ícono visible o con nombre en blanco que actúan a escondidas.</p>
+              <span class="threat-tag">Video MP4 · 0:26 + Voz offline</span>
+            </div>
+          </article>
+
+          <article class="threat-card">
+            <img class="threat-logo" src="assets/logo-threat-apps_inseguras.png" alt="Logo Apps Inseguras" loading="lazy" />
+            <div class="threat-meta">
+              <div class="threat-title-row">
+                <h3>Apps Inseguras</h3>
+                <span class="sev-badge sev-alta">Alto</span>
+              </div>
+              <p>Apps que exigen permisos abusivos, transmiten sin cifrado o llevan años abandonadas.</p>
+              <span class="threat-tag">Video MP4 · 0:26 + Voz offline</span>
+            </div>
+          </article>
+
+          <article class="threat-card">
+            <img class="threat-logo" src="assets/logo-threat-copias_no_oficiales.png" alt="Logo Copias No Oficiales" loading="lazy" />
+            <div class="threat-meta">
+              <div class="threat-title-row">
+                <h3>Copias No Oficiales</h3>
+                <span class="sev-badge sev-critica">Crítico</span>
+              </div>
+              <p>APKs modificados (como WhatsApp Plus o juegos hackeados) con código oculto.</p>
+              <span class="threat-tag">Video MP4 · 0:26 + Voz offline</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Características actuales dentro de la app (5 Áreas con íconos SVG) -->
     <section id="caracteristicas">
       <div class="container">
-        <div class="section-kicker">Estado actual del repositorio (v0.3.0-beta)</div>
-        <h2 class="section-title">Todo lo que ya incluye Centinela hoy</h2>
+        <div class="section-kicker">Motor de Auditoría Nativo (v0.3.0-beta)</div>
+        <h2 class="section-title">19 Controles reales en 5 Áreas de Seguridad</h2>
         <p class="section-desc">
-          Centinela cuenta con <strong>19 verificaciones nativas concurrentes</strong> organizadas por
-          <strong>5 áreas de seguridad con íconos y filtros rápidos</strong>, puntuación ponderada por impacto real de riesgo,
-          <strong>puntuación escalonada en 6 categorías de apps privadas</strong> (3+ alternativas verificadas cada una),
-          <strong>5 rangos completos</strong> hasta el Top 1% mundial y un centro offline de <strong>Sabiduría Digital</strong>.
+          Verificación automática mediante APIs del sistema Android con <strong>filtros rápidos</strong>
+          (<em>Todos · Pendientes · Protegidos</em>) y <strong>puntuación escalonada en 6 categorías de apps privadas</strong>
+          con 3+ alternativas verificadas en Play Store y F-Droid.
         </p>
 
         <div class="grid-2">
           <article class="card card-accent">
-            <span class="pill pill-green">Área 1 · 4 Controles</span>
-            <h3>Dispositivo Físico y Pantalla</h3>
-            <p>Defensa contra acceso físico, extracción de datos y espionaje visual.</p>
+            <div class="area-head">
+              <div class="area-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              </div>
+              <div>
+                <span class="pill pill-green" style="margin-bottom:4px;">Área 1 · 4 Controles</span>
+                <h3 style="margin:0;">Dispositivo Físico y Pantalla</h3>
+              </div>
+            </div>
             <ul class="clean-list">
-              <li>Bloqueo de pantalla con escala de seguridad y privacidad (PIN, patrón, biometría y contraseña alfanumérica)</li>
+              <li>Bloqueo de pantalla con escala de seguridad y privacidad legal (PIN, patrón, biometría y contraseña alfanumérica)</li>
               <li>Cifrado de almacenamiento interno (FBE)</li>
               <li>Privacidad de notificaciones sensibles en pantalla bloqueada</li>
               <li>Bloqueo automático de pantalla (tiempo de espera ≤ 60 segundos)</li>
@@ -222,9 +425,15 @@
           </article>
 
           <article class="card card-accent">
-            <span class="pill pill-green">Área 2 · 3 Controles</span>
-            <h3>Cuentas, Claves y Respaldo</h3>
-            <p>Resguardo de credenciales maestras, segundo factor antirrobo y nube cifrada.</p>
+            <div class="area-head">
+              <div class="area-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+              </div>
+              <div>
+                <span class="pill pill-green" style="margin-bottom:4px;">Área 2 · 3 Controles</span>
+                <h3 style="margin:0;">Cuentas, Claves y Respaldo</h3>
+              </div>
+            </div>
             <ul class="clean-list">
               <li>Gestor de contraseñas escalonado: KeePassDX (+9), Bitwarden (+8) o Proton Pass (+7)</li>
               <li>Autenticador 2FA sin SMS: Aegis (+9), Ente Auth (+8) o 2FAS (+7)</li>
@@ -233,9 +442,15 @@
           </article>
 
           <article class="card card-accent">
-            <span class="pill pill-green">Área 3 · 4 Controles</span>
-            <h3>Red y Conexiones</h3>
-            <p>Navegación privada, cifrado de tráfico, DNS privado y superficie inalámbrica.</p>
+            <div class="area-head">
+              <div class="area-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+              <div>
+                <span class="pill pill-green" style="margin-bottom:4px;">Área 3 · 4 Controles</span>
+                <h3 style="margin:0;">Red y Conexiones</h3>
+              </div>
+            </div>
             <ul class="clean-list">
               <li>Navegador web privado: Firefox/Mull + uBlock (+5), Brave (+3) o DuckDuckGo (+3)</li>
               <li>DNS Privado cifrado (DNS-over-TLS / DoT)</li>
@@ -245,9 +460,15 @@
           </article>
 
           <article class="card card-accent">
-            <span class="pill pill-green">Área 4 · 4 Controles</span>
-            <h3>Aplicaciones y Permisos</h3>
-            <p>Teclado offline, permisos abusivos, troyanos APK y anti-stalkerware.</p>
+            <div class="area-head">
+              <div class="area-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              </div>
+              <div>
+                <span class="pill pill-green" style="margin-bottom:4px;">Área 4 · 4 Controles</span>
+                <h3 style="margin:0;">Aplicaciones y Permisos</h3>
+              </div>
+            </div>
             <ul class="clean-list">
               <li>Teclado privado offline: HeliBoard (+5), FUTO Keyboard (+5) o AnySoftKeyboard (+3)</li>
               <li>Auditoría inteligente de permisos anómalos según la categoría de cada app</li>
@@ -258,9 +479,15 @@
         </div>
 
         <article class="card card-accent" style="margin-top: 16px;">
-          <span class="pill pill-green">Área 5 · 4 Controles</span>
-          <h3>Integridad del Sistema y Hábito</h3>
-          <p>Verificación del sistema operativo, puertos de depuración y constancia preventiva.</p>
+          <div class="area-head">
+            <div class="area-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              <span class="pill pill-green" style="margin-bottom:4px;">Área 5 · 4 Controles</span>
+              <h3 style="margin:0;">Integridad del Sistema y Hábito</h3>
+            </div>
+          </div>
           <ul class="clean-list">
             <li>Integridad del SO (detección local de root, binarios <code>su</code> y compilaciones <code>test-keys</code>)</li>
             <li>Antigüedad de parches de seguridad del sistema Android</li>
@@ -268,38 +495,70 @@
             <li>Hábito de higiene digital (constancia local de auditorías periódicas)</li>
           </ul>
         </article>
+      </div>
+    </section>
 
-        <div class="grid-3" style="margin-top: 16px;">
-          <article class="card">
-            <span class="pill pill-cyan">Rangos y Motivación</span>
-            <h3>Puntuación ponderada y Próximo Ascenso</h3>
-            <ul class="clean-list">
-              <li><strong>Índice por riesgo real:</strong> ningún ajuste menor bloquea injustamente tu avance hacia rangos superiores.</li>
-              <li><strong>Próximo Ascenso:</strong> indica cuántos puntos exactos faltan y las 3 acciones de mayor impacto para subir.</li>
-              <li><strong>5 emblemas evolutivos y blindaje:</strong> el escudo del búho crece de 1 a 5 plumas por lado hasta <em>Gran Búho</em> (Top 1%).</li>
-            </ul>
+    <!-- NUEVA SECCIÓN GRÁFICA: 5 Rangos Evolutivos + 7 Temas -->
+    <section id="rangos">
+      <div class="container">
+        <div class="section-kicker">Progresión y Recompensas Offline</div>
+        <h2 class="section-title">5 Rangos evolutivos, Arsenal táctico y 7 Temas</h2>
+        <p class="section-desc">
+          A medida que fortaleces tu teléfono, el emblema del búho evoluciona de 1 a 5 plumas por lado
+          y desbloquea herramientas reales offline, tarjetas compartibles (1080×1350) y fondos AMOLED.
+        </p>
+
+        <div class="rank-strip">
+          <article class="rank-card">
+            <img src="assets/rank-1-polluelo.png" alt="Emblema Rango 1 Polluelo" loading="lazy" />
+            <h3>1. Polluelo</h3>
+            <span class="rank-score">≥ 25% · 1 pluma</span>
+            <p class="rank-reward">Tarjeta descargable + Wallpaper Polluelo AMOLED.</p>
           </article>
 
-          <article class="card">
-            <span class="pill pill-cyan">Recompensas y Arsenal</span>
-            <h3>Herramientas offline desbloqueables</h3>
-            <ul class="clean-list">
-              <li><strong>7 temas visuales:</strong> Sistema, Oscuro, Claro y temas Pro (<em>AMOLED</em>, <em>Terminal</em>, <em>Noctua Gold</em> y <em>Platino</em>).</li>
-              <li><strong>Tarjetas y Fondos AMOLED:</strong> tarjetas de rango (1080×1350) y wallpapers con borde azul neón.</li>
-              <li><strong>Arsenal táctico:</strong> Generador de contraseñas, Limpiador EXIF offline, Modo Discreto (cambio de ícono), Protocolo ante robo y Contingencia Familiar.</li>
-            </ul>
+          <article class="rank-card">
+            <img src="assets/rank-2-aprendiz.png" alt="Emblema Rango 2 Aprendiz" loading="lazy" />
+            <h3>2. Aprendiz</h3>
+            <span class="rank-score">≥ 45% · 2 plumas</span>
+            <p class="rank-reward">Tema <strong>AMOLED</strong> + Generador de contraseñas offline.</p>
           </article>
 
-          <article class="card">
-            <span class="pill pill-cyan">Sabiduría Digital</span>
-            <h3>Centro táctico y alternativas</h3>
-            <ul class="clean-list">
-              <li><strong>5 guías contra amenazas reales:</strong> Phishing con IA, SIM Swapping, Regla 3-2-1, Redes públicas y Primeros 15 min ante robo.</li>
-              <li><strong>Alternativas privadas verificadas:</strong> selección de navegador, gestor, 2FA, teclado offline, correo/nube y mensajería E2EE.</li>
-              <li><strong>Mitos vs. Realidad y Glosario:</strong> conceptos clave explicados sin jerga innecesaria.</li>
-            </ul>
+          <article class="rank-card">
+            <img src="assets/rank-3-vigilante.png" alt="Emblema Rango 3 Vigilante" loading="lazy" />
+            <h3>3. Vigilante</h3>
+            <span class="rank-score">≥ 65% · 3 plumas</span>
+            <p class="rank-reward">Tema <strong>Terminal</strong> + Limpiador EXIF de fotos local.</p>
+          </article>
+
+          <article class="rank-card">
+            <img src="assets/rank-4-centinela.png" alt="Emblema Rango 4 Centinela" loading="lazy" />
+            <h3>4. Centinela</h3>
+            <span class="rank-score">≥ 82% · 4 plumas</span>
+            <p class="rank-reward">Tema <strong>Noctua Gold</strong> + Modo Discreto + Protocolo Robo.</p>
+          </article>
+
+          <article class="rank-card">
+            <img src="assets/rank-5-gran-buho.png" alt="Emblema Rango 5 Gran Búho" loading="lazy" />
+            <h3>5. Gran Búho</h3>
+            <span class="rank-score">≥ 98% · Top 1%</span>
+            <p class="rank-reward">Tema <strong>Platino</strong> + Contingencia Familiar + Maestro.</p>
           </article>
         </div>
+
+        <article class="card">
+          <span class="pill pill-cyan">Diseño sobrio · Contraste WCAG AA</span>
+          <h3>7 Temas visuales calibrados para máxima legibilidad</h3>
+          <p>Incluye 3 temas base y 4 temas Pro desbloqueables al conquistar cada rango real:</p>
+          <div class="theme-swatches">
+            <span class="swatch"><span class="swatch-dot" style="background:#38BDF8;"></span>Sistema</span>
+            <span class="swatch"><span class="swatch-dot" style="background:#0B1220;"></span>Oscuro</span>
+            <span class="swatch"><span class="swatch-dot" style="background:#F8FAFC;"></span>Claro</span>
+            <span class="swatch"><span class="swatch-dot" style="background:#000000;"></span>AMOLED</span>
+            <span class="swatch"><span class="swatch-dot" style="background:#22C55E;"></span>Terminal</span>
+            <span class="swatch"><span class="swatch-dot" style="background:#F59E0B;"></span>Noctua Gold</span>
+            <span class="swatch"><span class="swatch-dot" style="background:#93C5FD;"></span>Platino</span>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -318,8 +577,8 @@
             <span class="pill pill-green">Corto plazo · En curso</span>
             <h3>Consolidación Beta en Android</h3>
             <ul class="clean-list">
-              <li><strong>Beta pública activa:</strong> instalador firmado publicado en <strong>GitHub Releases</strong> y base lista en <code>v0.3.0-beta</code>.</li>
-              <li>Verificación continua en dispositivos reales Android (API 26–34) y pruebas automatizadas de auditoría.</li>
+              <li><strong>Beta pública activa:</strong> instalador firmado en <strong>GitHub Releases</strong> y base verificada en <code>v0.3.0-beta</code>.</li>
+              <li>19 auditorías nativas + 13 videoguías offline + pruebas unitarias e instrumentadas en Android (API 26–34).</li>
               <li>Ajustes finos de navegación directa a menús del sistema según fabricante (OEMs).</li>
             </ul>
           </article>
@@ -329,7 +588,7 @@
             <h3>Más categorías de Apps y F-Droid</h3>
             <ul class="clean-list">
               <li><strong>Ampliación de puntuación granular:</strong> añadir correo cifrado, calendario y buscador privado (sumándose a las 6 categorías ya activas).</li>
-              <li>Publicación oficial en <strong>F-Droid</strong> (metadatos Fastlane y builds reproducibles ya preparados) y <strong>Google Play</strong>.</li>
+              <li>Publicación oficial en <strong>F-Droid</strong> (metadatos Fastlane ya preparados) y <strong>Google Play</strong>.</li>
               <li>Lanzamiento de la versión estable <strong>v1.0</strong> auditada por la comunidad.</li>
             </ul>
           </article>
@@ -371,7 +630,7 @@
             <h3>Educación como primera defensa</h3>
             <p>
               Creemos que la seguridad es un hábito, no un producto mágico. Por eso cada herramienta
-              integrará conocimiento práctico para que el usuario entienda los riesgos reales y tome mejores decisiones digitales.
+              integrará conocimiento práctico y visual para que el usuario entienda los riesgos reales y tome mejores decisiones digitales.
             </p>
           </article>
         </div>
