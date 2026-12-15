@@ -36,3 +36,7 @@ google-services.json
 app/release/
 *.jks
 *.keystore
+keystore.properties
+play-service-account.json
+*.aab
+

@@ -1,0 +1,5 @@
+Centinela v0.3.0-beta (Beta Abierta):
+- 19 auditorías de seguridad y privacidad 100% locales (sin permiso INTERNET).
+- Evaluación ponderada por riesgo y rangos (Polluelo a Gran Búho).
+- Sabiduría Digital offline: 13 videoguías sobre amenazas reales y protocolos de emergencia.
+- Arsenal offline: generador de contraseñas, limpiador EXIF y modo discreto.
