@@ -1,5 +1,7 @@
 package com.noctuasilens.centinela.ui.guide
 
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -48,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -191,7 +194,20 @@ fun GuideScreen(
     modifier: Modifier = Modifier
 ) {
     val colors = CentinelaThemeTokens.colors
+    val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
+    val versionName = remember(context) {
+        runCatching {
+            val pm = context.packageManager
+            val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getPackageInfo(context.packageName, 0)
+            }
+            packageInfo.versionName?.takeIf { it.isNotBlank() } ?: "0.3.1-beta"
+        }.getOrDefault("0.3.1-beta")
+    }
     var selectedSeverity by remember { mutableStateOf<ThreatSeverity?>(null) }
     var activeVideoThreat by remember { mutableStateOf<ThreatGuideItem?>(null) }
 
@@ -483,7 +499,7 @@ fun GuideScreen(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "Versión 0.3.0-beta · Código abierto bajo licencia MIT.",
+                    text = "Versión $versionName · Código abierto bajo licencia MIT.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textMuted
                 )

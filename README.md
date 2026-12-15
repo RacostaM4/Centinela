@@ -4,7 +4,7 @@
 **"La sabiduría es tu mejor defensa"**
 
 [![Sitio Oficial](https://img.shields.io/badge/Sitio_Web-GitHub_Pages-38BDF8?style=for-the-badge)](https://racostam4.github.io/Centinela/)
-[![Versión](https://img.shields.io/badge/Versi%C3%B3n-0.3.0--beta-10B981?style=for-the-badge)](https://github.com/RacostaM4/Centinela/releases/latest)
+[![Versión](https://img.shields.io/badge/Versi%C3%B3n-0.3.1--beta-10B981?style=for-the-badge)](https://github.com/RacostaM4/Centinela/releases/latest)
 [![Privacidad](https://img.shields.io/badge/Privacidad-100%25_On--Device-0EA5E9?style=for-the-badge)](https://racostam4.github.io/Centinela/privacy.html)
 [![Licencia](https://img.shields.io/badge/Licencia-MIT-64748B?style=for-the-badge)](LICENSE)
 
@@ -80,7 +80,7 @@ Además, *Sabiduría Digital* incluye **Protocolos de Emergencia** (Regla 3-2-1,
 
 - **Android Studio** reciente
 - **JDK 21** (Temurin / OpenJDK 21)
-- **Android SDK:** `minSdk = 26` (Android 8.0), `targetSdk = 34` (Android 14), Jetpack Compose BOM `2024.06.00`
+- **Android SDK:** `minSdk = 26` (Android 8.0), `targetSdk = 36` (Android 16), Jetpack Compose BOM `2024.06.00`
 - Pruebas incluidas: `AuditReportAndRankTest`, `ThreatGuideCatalogTest` y `AuditEngineInstrumentedTest`
 
 ---

@@ -8,7 +8,7 @@ Este archivo define las reglas obligatorias que todo agente, subagente o workflo
 - Cumplir con la **LFPDPPP** (México) en `docs/privacy.html` y nunca exponer correos personales ni archivos `.jks` o APKs firmados en el repositorio.
 
 ## 2. Estándares Técnicos Android (Kotlin + Jetpack Compose)
-- **Compatibilidad obligatoria:** `minSdk = 26`, `targetSdk = 34`, Compose BOM `2024.06.00` (Compose UI 1.6.x).
+- **Compatibilidad obligatoria:** `minSdk = 26`, `targetSdk = 36`, Compose BOM `2024.06.00` (Compose UI 1.6.x).
   - En `androidx.compose.ui.graphics.Path`, usar `quadraticBezierTo` (NO `quadraticTo`, que es de Compose 1.7+).
   - En `android.graphics.Path`, usar `quadTo`.
 - **Estabilidad y rendimiento:**

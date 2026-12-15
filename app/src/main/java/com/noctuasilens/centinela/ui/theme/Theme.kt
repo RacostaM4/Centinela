@@ -1,6 +1,10 @@
 package com.noctuasilens.centinela.ui.theme
 
 import android.app.Activity
+import android.graphics.Color as AndroidColor
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -11,7 +15,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.noctuasilens.centinela.data.preferences.ThemeMode
@@ -206,13 +209,19 @@ fun CentinelaTheme(
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
-            val window = (view.context as? Activity)?.window
-            if (window != null) {
-                @Suppress("DEPRECATION")
-                window.statusBarColor = centinelaColors.surface.toArgb()
-                @Suppress("DEPRECATION")
-                window.navigationBarColor = centinelaColors.surface.toArgb()
-                val controller = WindowCompat.getInsetsController(window, view)
+            val activity = view.context as? Activity ?: return@SideEffect
+            if (activity is ComponentActivity) {
+                val barStyle = if (centinelaColors.isDark) {
+                    SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                }
+                activity.enableEdgeToEdge(
+                    statusBarStyle = barStyle,
+                    navigationBarStyle = barStyle
+                )
+            } else {
+                val controller = WindowCompat.getInsetsController(activity.window, view)
                 controller.isAppearanceLightStatusBars = !centinelaColors.isDark
                 controller.isAppearanceLightNavigationBars = !centinelaColors.isDark
             }

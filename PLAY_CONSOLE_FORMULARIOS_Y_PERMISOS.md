@@ -1,6 +1,6 @@
 # Formularios y Declaración de Permisos — Centinela (`com.noctuasilens.centinela`)
 
-Este documento contiene las respuestas exactas y justificaciones técnicas para completar **todos los requisitos de Google Play Console** y evitar rechazos en la revisión de la Beta Abierta (`0.3.0-beta`).
+Este documento contiene las respuestas exactas y justificaciones técnicas para completar **todos los requisitos de Google Play Console** y evitar rechazos en la revisión de la Beta Abierta (`0.3.1-beta`, `versionCode 4`).
 
 ---
 

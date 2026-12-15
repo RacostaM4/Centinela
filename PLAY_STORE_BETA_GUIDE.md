@@ -82,7 +82,7 @@ Usa los textos ya preparados en `fastlane/metadata/android/es-ES/`:
 3. Haz clic en **Crear nueva versión**:
    - Si aparece la opción de **Play App Signing**, haz clic en **Continuar / Usar firma de aplicaciones de Google Play** (recomendado).
    - Sube el archivo `app-release.aab`.
-   - En **Notas de la versión** (`es-ES`), describe brevemente la beta `0.3.0-beta`.
+   - En **Notas de la versión** (`es-ES`), describe brevemente la beta `0.3.1-beta` (`versionCode 4`).
 4. Haz clic en **Siguiente** → revisa que no haya errores bloqueantes → **Guardar y publicar / Enviar a revisión**.
 5. Una vez aprobada por Google, Play Console te dará el **enlace público de prueba abierta** para compartir con tus testers.
 

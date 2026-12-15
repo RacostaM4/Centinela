@@ -8,14 +8,15 @@ plugins {
 
 android {
     namespace = "com.noctuasilens.centinela"
-    compileSdk = 34
+    compileSdk = 36
+    buildToolsVersion = "36.0.0"
 
     defaultConfig {
         applicationId = "com.noctuasilens.centinela"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 3
-        versionName = "0.3.0-beta"
+        targetSdk = 36
+        versionCode = 4
+        versionName = "0.3.1-beta"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
