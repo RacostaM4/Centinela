@@ -27,10 +27,14 @@
 
 En el menú izquierdo ve a **Panel de control** y completa cada sección obligatoria:
 
-### A. Política de privacidad
-- Puedes activar **GitHub Pages** en tu repositorio (`Settings > Pages > Source: Deploy from branch > main /docs`) para obtener la URL pública:
+### A. Política de privacidad y correos oficiales (`noctuasecurity.org`)
+- **GitHub Pages ya está activo** con la URL pública verificada:
   `https://racostam4.github.io/Centinela/privacy.html`
 - Pega esa URL en el campo de Política de privacidad.
+- **Correos oficiales ya publicados en `privacy.html` (usa los mismos en Play Console):**
+  - **Correo de contacto de la ficha / soporte Centinela:** `soporte-centinela@noctuasecurity.org`
+  - **Privacidad y Derechos ARCO:** `privacidad@noctuasecurity.org`
+  - **Soporte general de la marca:** `soporte@noctuasecurity.org`
 
 ### B. Acceso a la aplicación
 - Selecciona: **Todas las funciones están disponibles sin acceso especial** (la app no tiene cuentas, login ni muros de pago).

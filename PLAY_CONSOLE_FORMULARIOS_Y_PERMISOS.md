@@ -58,10 +58,14 @@ En **Contenido de la aplicación > Seguridad de datos**:
 
 ---
 
-## 4. Política de Privacidad
-- **URL recomendada:** Activa **GitHub Pages** en `RacostaM4/Centinela` (`Settings > Pages > Branch: main / folder: /docs`) y usa:
+## 4. Política de Privacidad y Correos Oficiales (`noctuasecurity.org`)
+- **URL en vivo (verificada HTTP 200):**
   `https://racostam4.github.io/Centinela/privacy.html`
-- El archivo `docs/privacy.html` ya detalla explícitamente el cumplimiento con la LFPDPPP (México), la ausencia de permiso `INTERNET`, el uso local de `QUERY_ALL_PACKAGES` y `ACCESS_NETWORK_STATE`, y el canal de contacto oficial.
+- **Correos oficiales publicados en `docs/privacy.html`:**
+  - **Soporte técnico / ficha de Play Store:** `soporte-centinela@noctuasecurity.org`
+  - **Privacidad y Derechos ARCO:** `privacidad@noctuasecurity.org`
+  - **Soporte general Noctua Security:** `soporte@noctuasecurity.org`
+- El archivo `docs/privacy.html` ya detalla explícitamente el cumplimiento con la LFPDPPP (México), la ausencia de permiso `INTERNET`, el uso local de `QUERY_ALL_PACKAGES` y `ACCESS_NETWORK_STATE`, y los correos oficiales anteriores.
 
 ---
 
