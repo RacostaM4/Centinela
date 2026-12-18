@@ -4,48 +4,109 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Escudo exterior -->
+
+    <!-- Alas luminosas Noctua (izquierda) -->
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#38BDF8"
-        android:strokeWidth="3.2"
-        android:strokeLineJoin="round"
-        android:pathData="M54,23 L76,30 L76,52 C76,66.5 66.2,78.5 54,84 C41.8,78.5 32,66.5 32,52 L32,30 Z" />
-    <!-- Cejas del búho -->
+        android:fillColor="#10B981"
+        android:pathData="M45.5,35.5 L24.5,27.0 L27.8,33.2 L45.5,38.2 Z" />
+    <path
+        android:fillColor="#14C990"
+        android:pathData="M45.5,38.6 L23.5,34.0 L27.6,39.5 L45.5,41.6 Z" />
+    <path
+        android:fillColor="#2ADBA2"
+        android:pathData="M45.5,42.0 L27.0,41.0 L31.2,45.8 L45.5,44.4 Z" />
+    <path
+        android:fillColor="#0D9668"
+        android:pathData="M45.5,44.8 L32.2,47.2 L36.6,50.5 L45.5,46.8 Z" />
+
+    <!-- Alas luminosas Noctua (derecha) -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M62.5,35.5 L83.5,27.0 L80.2,33.2 L62.5,38.2 Z" />
+    <path
+        android:fillColor="#14C990"
+        android:pathData="M62.5,38.6 L84.5,34.0 L80.4,39.5 L62.5,41.6 Z" />
+    <path
+        android:fillColor="#2ADBA2"
+        android:pathData="M62.5,42.0 L81.0,41.0 L76.8,45.8 L62.5,44.4 Z" />
+    <path
+        android:fillColor="#0D9668"
+        android:pathData="M62.5,44.8 L75.8,47.2 L71.4,50.5 L62.5,46.8 Z" />
+
+    <!-- Soportes de la linterna -->
     <path
         android:fillColor="#00000000"
         android:strokeColor="#F1F5F9"
-        android:strokeWidth="2.6"
+        android:strokeWidth="2.1"
         android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M37,38 L48,43 L54,40 L60,43 L71,38" />
-    <!-- Ojo izquierdo -->
+        android:pathData="M49.5,47.0 L49.5,51.2 M58.5,47.0 L58.5,51.2" />
+
+    <!-- Núcleo hexagonal esmeralda del faro -->
+    <path
+        android:fillColor="#15803D"
+        android:strokeColor="#16A34A"
+        android:strokeWidth="1.2"
+        android:strokeLineJoin="miter"
+        android:pathData="M54,32.0 L61.8,36.5 L61.8,45.5 L54,50.0 L46.2,45.5 L46.2,36.5 Z" />
+    <path
+        android:fillColor="#065F46"
+        android:pathData="M54,34.4 L59.7,37.7 L59.7,44.3 L54,47.6 L48.3,44.3 L48.3,37.7 Z" />
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M54,36.3 L58.1,38.7 L58.1,43.3 L54,45.7 L49.9,43.3 L49.9,38.7 Z" />
+    <path
+        android:fillColor="#6EE7B7"
+        android:pathData="M54,38.4 L56.2,39.7 L56.2,42.3 L54,43.6 L51.8,42.3 L51.8,39.7 Z" />
+
+    <!-- Galería / parapeto superior del faro -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#38BDF8"
-        android:strokeWidth="2.4"
-        android:pathData="M45,45 a4.8,4.8 0 1,0 0,9.6 a4.8,4.8 0 1,0 0,-9.6" />
-    <path
-        android:fillColor="#F1F5F9"
-        android:pathData="M45,48.2 a1.6,1.6 0 1,0 0,3.2 a1.6,1.6 0 1,0 0,-3.2" />
-    <!-- Ojo derecho -->
+        android:strokeColor="#F1F5F9"
+        android:strokeWidth="2.1"
+        android:strokeLineJoin="miter"
+        android:pathData="M45.0,51.2 L63.0,51.2 L63.0,55.8 L45.0,55.8 Z" />
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#38BDF8"
-        android:strokeWidth="2.4"
-        android:pathData="M63,45 a4.8,4.8 0 1,0 0,9.6 a4.8,4.8 0 1,0 0,-9.6" />
-    <path
-        android:fillColor="#F1F5F9"
-        android:pathData="M63,48.2 a1.6,1.6 0 1,0 0,3.2 a1.6,1.6 0 1,0 0,-3.2" />
-    <!-- Pico -->
-    <path
-        android:fillColor="#F1F5F9"
-        android:pathData="M54,53 L50.8,57.5 L54,62 L57.2,57.5 Z" />
-    <!-- Alas plegadas dentro del escudo -->
+        android:strokeColor="#F1F5F9"
+        android:strokeWidth="1.8"
+        android:pathData="M49.5,51.2 L49.5,55.8 M54.0,51.2 L54.0,55.8 M58.5,51.2 L58.5,55.8" />
+    <!-- Cornisa de transición -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#94A3B8"
-        android:strokeWidth="2.2"
-        android:strokeLineCap="round"
-        android:pathData="M35,54 C40,62 46,69 54,75 M73,54 C68,62 62,69 54,75" />
+        android:strokeColor="#F1F5F9"
+        android:strokeWidth="2.1"
+        android:strokeLineJoin="miter"
+        android:pathData="M45.5,55.8 L48.0,59.5 L60.0,59.5 L62.5,55.8" />
+
+    <!-- Cuerpo de la torre del faro (3 paneles verticales) -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F1F5F9"
+        android:strokeWidth="2.1"
+        android:strokeLineJoin="miter"
+        android:pathData="M48.0,59.5 L45.2,76.8 L62.8,76.8 L60.0,59.5" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F1F5F9"
+        android:strokeWidth="1.9"
+        android:pathData="M51.8,59.5 L50.6,76.8 M56.2,59.5 L57.4,76.8" />
+
+    <!-- Base escalonada del faro -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F1F5F9"
+        android:strokeWidth="2.1"
+        android:strokeLineJoin="miter"
+        android:pathData="M42.8,76.8 L65.2,76.8 L66.6,80.2 L41.4,80.2 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F1F5F9"
+        android:strokeWidth="2.1"
+        android:strokeLineJoin="miter"
+        android:pathData="M39.2,80.2 L68.8,80.2 L70.6,84.2 L37.4,84.2 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F1F5F9"
+        android:strokeWidth="1.8"
+        android:pathData="M48.5,76.8 L47.2,84.2 M59.5,76.8 L60.8,84.2" />
 </vector>

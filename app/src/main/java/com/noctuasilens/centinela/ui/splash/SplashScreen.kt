@@ -78,7 +78,7 @@ fun SplashScreen(
                 modifier = Modifier
                     .size(116.dp)
                     .clip(RoundedCornerShape(28.dp))
-                    .background(Color(0xFF0A1624)),
+                    .background(Color(0xFF111822)),
                 contentAlignment = Alignment.Center
             ) {
                 Image(
