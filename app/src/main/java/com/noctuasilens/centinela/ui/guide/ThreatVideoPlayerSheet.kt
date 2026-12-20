@@ -1,11 +1,18 @@
 package com.noctuasilens.centinela.ui.guide
 
-import android.net.Uri
+import android.graphics.SurfaceTexture
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
-import android.widget.VideoView
+import android.speech.tts.UtteranceProgressListener
+import android.view.Surface
+import android.view.TextureView
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,18 +40,21 @@ import androidx.compose.material.icons.outlined.VolumeOff
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,10 +64,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
 import kotlinx.coroutines.delay
 import java.util.Locale
@@ -70,18 +83,63 @@ fun ThreatVideoPlayerSheet(
 ) {
     val colors = CentinelaThemeTokens.colors
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val mainHandler = remember { Handler(Looper.getMainLooper()) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    var videoViewRef by remember { mutableStateOf<VideoView?>(null) }
-    var isPlaying by remember { mutableStateOf(true) }
-    var isCompleted by remember { mutableStateOf(false) }
-    var currentMs by remember { mutableIntStateOf(0) }
-    var durationMs by remember { mutableIntStateOf(26_500) }
+    var mediaPlayerRef by remember { mutableStateOf<MediaPlayer?>(null) }
+    var surfaceRef by remember { mutableStateOf<Surface?>(null) }
+    var isPrepared by remember(threat.id) { mutableStateOf(false) }
+    var isPlaying by remember(threat.id) { mutableStateOf(false) }
+    var isCompleted by remember(threat.id) { mutableStateOf(false) }
+    var hasError by remember(threat.id) { mutableStateOf(false) }
+    var currentMs by remember(threat.id) { mutableIntStateOf(0) }
+    var durationMs by remember(threat.id) { mutableIntStateOf(26_500) }
+    var reloadKey by remember(threat.id) { mutableIntStateOf(0) }
+    var isSeeking by remember(threat.id) { mutableStateOf(false) }
 
     // Narración offline opcional usando el motor TTS nativo de Android (sin permiso de Internet)
     var ttsReady by remember { mutableStateOf(false) }
     var isVoiceActive by remember { mutableStateOf(false) }
     var ttsEngine by remember { mutableStateOf<TextToSpeech?>(null) }
+
+    fun releasePlayer() {
+        val mp = mediaPlayerRef
+        mediaPlayerRef = null
+        val surface = surfaceRef
+        surfaceRef = null
+        runCatching {
+            if (mp != null) {
+                if (mp.isPlaying) {
+                    mp.stop()
+                }
+                mp.release()
+            }
+        }
+        runCatching {
+            surface?.release()
+        }
+    }
+
+    fun togglePlayback() {
+        val mp = mediaPlayerRef ?: return
+        if (!isPrepared || hasError) return
+        runCatching {
+            if (isCompleted) {
+                mp.seekTo(0)
+                mp.start()
+                isCompleted = false
+                isPlaying = true
+                currentMs = 0
+            } else if (mp.isPlaying) {
+                mp.pause()
+                isPlaying = false
+            } else {
+                mp.start()
+                isPlaying = true
+            }
+        }
+    }
 
     DisposableEffect(threat.id) {
         var engine: TextToSpeech? = null
@@ -92,7 +150,27 @@ fun ThreatVideoPlayerSheet(
                     engine?.setLanguage(Locale("es", "ES"))
                 }
                 engine?.setSpeechRate(0.98f)
-                ttsReady = true
+                engine?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) = Unit
+
+                    override fun onDone(utteranceId: String?) {
+                        mainHandler.post { isVoiceActive = false }
+                    }
+
+                    @Deprecated("Deprecated in Java")
+                    override fun onError(utteranceId: String?) {
+                        mainHandler.post { isVoiceActive = false }
+                    }
+
+                    override fun onError(utteranceId: String?, errorCode: Int) {
+                        mainHandler.post { isVoiceActive = false }
+                    }
+
+                    override fun onStop(utteranceId: String?, interrupted: Boolean) {
+                        mainHandler.post { isVoiceActive = false }
+                    }
+                })
+                mainHandler.post { ttsReady = true }
             }
         }
         ttsEngine = engine
@@ -101,20 +179,52 @@ fun ThreatVideoPlayerSheet(
                 engine?.stop()
                 engine?.shutdown()
             }
-            runCatching {
-                videoViewRef?.stopPlayback()
-            }
+            ttsEngine = null
+            isVoiceActive = false
+            releasePlayer()
         }
     }
 
-    LaunchedEffect(isPlaying, videoViewRef) {
-        while (isPlaying) {
-            val vv = videoViewRef
-            if (vv != null && vv.isPlaying) {
-                currentMs = vv.currentPosition
-                if (vv.duration > 0) durationMs = vv.duration
+    DisposableEffect(threat.id, reloadKey) {
+        onDispose {
+            releasePlayer()
+        }
+    }
+
+    DisposableEffect(lifecycleOwner, threat.id, reloadKey) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
+                runCatching {
+                    val mp = mediaPlayerRef
+                    if (mp != null && isPrepared && mp.isPlaying) {
+                        mp.pause()
+                    }
+                }
+                isPlaying = false
+                runCatching {
+                    ttsEngine?.stop()
+                }
+                isVoiceActive = false
             }
-            delay(250L)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    LaunchedEffect(isPlaying, isPrepared, isSeeking, mediaPlayerRef) {
+        while (isPlaying && isPrepared) {
+            val mp = mediaPlayerRef
+            if (mp != null && !isSeeking) {
+                runCatching {
+                    if (mp.isPlaying) {
+                        currentMs = mp.currentPosition.coerceAtLeast(0)
+                        if (mp.duration > 0) durationMs = mp.duration
+                    }
+                }
+            }
+            delay(200L)
         }
     }
 
@@ -177,7 +287,7 @@ fun ThreatVideoPlayerSheet(
                 }
             }
 
-            // Reproductor MP4 integrado 100% offline (16:9)
+            // Reproductor MP4 integrado 100% offline (16:9) basado en TextureView + MediaPlayer
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -189,67 +299,233 @@ fun ThreatVideoPlayerSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(16f / 9f)
-                        .background(Color(0xFF0B1220)),
+                        .background(Color(0xFF0B1220))
+                        .clickable(enabled = isPrepared && !hasError) { togglePlayback() },
                     contentAlignment = Alignment.Center
                 ) {
-                    AndroidView(
-                        modifier = Modifier.fillMaxSize(),
-                        factory = { ctx ->
-                            VideoView(ctx).apply {
-                                val uri = Uri.parse("android.resource://${ctx.packageName}/${threat.videoResId}")
-                                setVideoURI(uri)
-                                setOnPreparedListener { mp ->
-                                    durationMs = mp.duration.coerceAtLeast(1000)
-                                    isCompleted = false
-                                    isPlaying = true
-                                    start()
+                    key(threat.id, reloadKey) {
+                        AndroidView(
+                            modifier = Modifier.fillMaxSize(),
+                            factory = { ctx ->
+                                isPrepared = false
+                                isPlaying = false
+                                isCompleted = false
+                                hasError = false
+                                currentMs = 0
+
+                                fun initPlayerForSurface(surfaceTexture: SurfaceTexture) {
+                                    if (mediaPlayerRef != null) return
+                                    val surface = Surface(surfaceTexture)
+                                    surfaceRef = surface
+                                    val mp = MediaPlayer()
+                                    mediaPlayerRef = mp
+
+                                    val prepared = runCatching {
+                                        mp.setAudioAttributes(
+                                            AudioAttributes.Builder()
+                                                .setUsage(AudioAttributes.USAGE_MEDIA)
+                                                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                                                .build()
+                                        )
+                                        ctx.resources.openRawResourceFd(threat.videoResId).use { afd ->
+                                            mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                                        }
+                                        mp.setSurface(surface)
+                                        mp.setVideoScalingMode(MediaPlayer.VIDEO_SCALING_MODE_SCALE_TO_FIT)
+                                        mp.setOnPreparedListener { player ->
+                                            mainHandler.post {
+                                                if (mediaPlayerRef !== player) return@post
+                                                durationMs = player.duration.coerceAtLeast(1000)
+                                                isPrepared = true
+                                                hasError = false
+                                                isCompleted = false
+                                                isPlaying = true
+                                                runCatching { player.start() }
+                                            }
+                                        }
+                                        mp.setOnCompletionListener { player ->
+                                            mainHandler.post {
+                                                if (mediaPlayerRef !== player) return@post
+                                                isPlaying = false
+                                                isCompleted = true
+                                                currentMs = durationMs
+                                            }
+                                        }
+                                        mp.setOnErrorListener { player, _, _ ->
+                                            mainHandler.post {
+                                                if (mediaPlayerRef === player) {
+                                                    releasePlayer()
+                                                }
+                                                hasError = true
+                                                isPrepared = false
+                                                isPlaying = false
+                                            }
+                                            true
+                                        }
+                                        mp.prepareAsync()
+                                    }
+                                    if (prepared.isFailure) {
+                                        releasePlayer()
+                                        hasError = true
+                                        isPrepared = false
+                                        isPlaying = false
+                                    }
                                 }
-                                setOnCompletionListener {
+
+                                TextureView(ctx).apply {
+                                    isOpaque = true
+                                    surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+                                        override fun onSurfaceTextureAvailable(
+                                            surfaceTexture: SurfaceTexture,
+                                            width: Int,
+                                            height: Int
+                                        ) {
+                                            initPlayerForSurface(surfaceTexture)
+                                        }
+
+                                        override fun onSurfaceTextureSizeChanged(
+                                            surfaceTexture: SurfaceTexture,
+                                            width: Int,
+                                            height: Int
+                                        ) = Unit
+
+                                        override fun onSurfaceTextureDestroyed(
+                                            surfaceTexture: SurfaceTexture
+                                        ): Boolean {
+                                            releasePlayer()
+                                            isPrepared = false
+                                            isPlaying = false
+                                            return true
+                                        }
+
+                                        override fun onSurfaceTextureUpdated(surfaceTexture: SurfaceTexture) = Unit
+                                    }
+                                    if (isAvailable) {
+                                        surfaceTexture?.let { initPlayerForSurface(it) }
+                                    }
+                                }
+                            }
+                        )
+                    }
+
+                    if (!isPrepared && !hasError) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color(0xCC0B1220)),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            CircularProgressIndicator(
+                                color = colors.accent,
+                                strokeWidth = 2.5.dp,
+                                modifier = Modifier.size(28.dp)
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "Cargando video offline...",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color(0xFFCBD5E1)
+                            )
+                        }
+                    }
+
+                    if (hasError) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color(0xEB0B1220))
+                                .padding(16.dp),
+                            verticalArrangement = Arrangement.Center,
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.WarningAmber,
+                                contentDescription = null,
+                                tint = colors.securityAmber,
+                                modifier = Modifier.size(28.dp)
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = "No se pudo cargar el video",
+                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = Color(0xFFE2E8F0)
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Button(
+                                onClick = {
+                                    releasePlayer()
+                                    hasError = false
+                                    isPrepared = false
                                     isPlaying = false
-                                    isCompleted = true
-                                    currentMs = durationMs
-                                }
-                                videoViewRef = this
+                                    isCompleted = false
+                                    currentMs = 0
+                                    reloadKey += 1
+                                },
+                                shape = RoundedCornerShape(10.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = colors.accent,
+                                    contentColor = Color(0xFF0B1220)
+                                )
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Replay,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "Reintentar",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
+                                )
                             }
                         }
-                    )
+                    }
                 }
 
-                // Barra de progreso + controles
+                // Barra de progreso interactiva + controles
                 val progress = if (durationMs > 0) (currentMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f) else 0f
-                LinearProgressIndicator(
-                    progress = { progress },
+                Slider(
+                    value = progress,
+                    onValueChange = { fraction ->
+                        isSeeking = true
+                        val targetMs = (fraction * durationMs).toInt().coerceIn(0, durationMs)
+                        currentMs = targetMs
+                        if (isPrepared && !hasError) {
+                            runCatching { mediaPlayerRef?.seekTo(targetMs) }
+                        }
+                    },
+                    onValueChangeFinished = {
+                        isSeeking = false
+                        if (isCompleted && currentMs < durationMs - 250) {
+                            isCompleted = false
+                        }
+                    },
+                    enabled = isPrepared && !hasError,
+                    colors = SliderDefaults.colors(
+                        thumbColor = colors.accent,
+                        activeTrackColor = colors.accent,
+                        inactiveTrackColor = Color(0xFF1E293B),
+                        disabledThumbColor = Color(0xFF475569),
+                        disabledActiveTrackColor = Color(0xFF334155),
+                        disabledInactiveTrackColor = Color(0xFF1E293B)
+                    ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(3.dp),
-                    color = colors.accent,
-                    trackColor = Color(0xFF1E293B)
+                        .padding(horizontal = 10.dp)
+                        .height(28.dp)
                 )
 
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                        .padding(start = 12.dp, end = 12.dp, bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Button(
-                        onClick = {
-                            val vv = videoViewRef ?: return@Button
-                            if (isCompleted) {
-                                vv.seekTo(0)
-                                vv.start()
-                                isCompleted = false
-                                isPlaying = true
-                                currentMs = 0
-                            } else if (vv.isPlaying) {
-                                vv.pause()
-                                isPlaying = false
-                            } else {
-                                vv.start()
-                                isPlaying = true
-                            }
-                        },
+                        onClick = { togglePlayback() },
+                        enabled = isPrepared && !hasError,
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = colors.accent,

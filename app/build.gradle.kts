@@ -67,6 +67,10 @@ android {
         includeInApk = false
         includeInBundle = false
     }
+
+    androidResources {
+        noCompress += listOf("mp4")
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
