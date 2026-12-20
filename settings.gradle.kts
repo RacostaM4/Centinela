@@ -17,8 +17,12 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        mavenLocal()
     }
 }
 
 rootProject.name = "Centinela"
 include(":app")
+if (file("../noctua-core").exists()) {
+    includeBuild("../noctua-core")
+}
