@@ -5,8 +5,6 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.os.Handler
 import android.os.Looper
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
 import android.view.Surface
 import android.view.TextureView
 import androidx.compose.foundation.BorderStroke
@@ -31,12 +29,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.VolumeOff
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Replay
-import androidx.compose.material.icons.outlined.VolumeOff
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -63,7 +61,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -73,7 +70,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
 import kotlinx.coroutines.delay
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,7 +78,6 @@ fun ThreatVideoPlayerSheet(
     onDismiss: () -> Unit
 ) {
     val colors = CentinelaThemeTokens.colors
-    val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -94,14 +89,10 @@ fun ThreatVideoPlayerSheet(
     var isCompleted by remember(threat.id) { mutableStateOf(false) }
     var hasError by remember(threat.id) { mutableStateOf(false) }
     var currentMs by remember(threat.id) { mutableIntStateOf(0) }
-    var durationMs by remember(threat.id) { mutableIntStateOf(26_500) }
+    var durationMs by remember(threat.id) { mutableIntStateOf(36_000) }
     var reloadKey by remember(threat.id) { mutableIntStateOf(0) }
     var isSeeking by remember(threat.id) { mutableStateOf(false) }
-
-    // Narración offline opcional usando el motor TTS nativo de Android (sin permiso de Internet)
-    var ttsReady by remember { mutableStateOf(false) }
-    var isVoiceActive by remember { mutableStateOf(false) }
-    var ttsEngine by remember { mutableStateOf<TextToSpeech?>(null) }
+    var isMuted by remember(threat.id) { mutableStateOf(false) }
 
     fun releasePlayer() {
         val mp = mediaPlayerRef
@@ -141,50 +132,6 @@ fun ThreatVideoPlayerSheet(
         }
     }
 
-    DisposableEffect(threat.id) {
-        var engine: TextToSpeech? = null
-        engine = TextToSpeech(context) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                val mxResult = engine?.setLanguage(Locale("es", "MX"))
-                if (mxResult == TextToSpeech.LANG_MISSING_DATA || mxResult == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    engine?.setLanguage(Locale("es", "ES"))
-                }
-                engine?.setSpeechRate(0.98f)
-                engine?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                    override fun onStart(utteranceId: String?) = Unit
-
-                    override fun onDone(utteranceId: String?) {
-                        mainHandler.post { isVoiceActive = false }
-                    }
-
-                    @Deprecated("Deprecated in Java")
-                    override fun onError(utteranceId: String?) {
-                        mainHandler.post { isVoiceActive = false }
-                    }
-
-                    override fun onError(utteranceId: String?, errorCode: Int) {
-                        mainHandler.post { isVoiceActive = false }
-                    }
-
-                    override fun onStop(utteranceId: String?, interrupted: Boolean) {
-                        mainHandler.post { isVoiceActive = false }
-                    }
-                })
-                mainHandler.post { ttsReady = true }
-            }
-        }
-        ttsEngine = engine
-        onDispose {
-            runCatching {
-                engine?.stop()
-                engine?.shutdown()
-            }
-            ttsEngine = null
-            isVoiceActive = false
-            releasePlayer()
-        }
-    }
-
     DisposableEffect(threat.id, reloadKey) {
         onDispose {
             releasePlayer()
@@ -201,10 +148,6 @@ fun ThreatVideoPlayerSheet(
                     }
                 }
                 isPlaying = false
-                runCatching {
-                    ttsEngine?.stop()
-                }
-                isVoiceActive = false
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -336,6 +279,8 @@ fun ThreatVideoPlayerSheet(
                                             mainHandler.post {
                                                 if (mediaPlayerRef !== player) return@post
                                                 durationMs = player.duration.coerceAtLeast(1000)
+                                                val vol = if (isMuted) 0f else 1f
+                                                runCatching { player.setVolume(vol, vol) }
                                                 isPrepared = true
                                                 hasError = false
                                                 isCompleted = false
@@ -554,39 +499,31 @@ fun ThreatVideoPlayerSheet(
 
                     OutlinedButton(
                         onClick = {
-                            if (!ttsReady) return@OutlinedButton
-                            if (isVoiceActive) {
-                                ttsEngine?.stop()
-                                isVoiceActive = false
-                            } else {
-                                ttsEngine?.speak(
-                                    threat.narrationScript,
-                                    TextToSpeech.QUEUE_FLUSH,
-                                    null,
-                                    "centinela_threat_${threat.id}"
-                                )
-                                isVoiceActive = true
+                            isMuted = !isMuted
+                            if (isPrepared && !hasError) {
+                                val vol = if (isMuted) 0f else 1f
+                                runCatching { mediaPlayerRef?.setVolume(vol, vol) }
                             }
                         },
-                        enabled = ttsReady,
+                        enabled = isPrepared && !hasError,
                         shape = RoundedCornerShape(10.dp),
                         border = BorderStroke(
                             1.dp,
-                            if (isVoiceActive) colors.accent else colors.surfaceBorder
+                            if (isMuted) colors.surfaceBorder else colors.accent.copy(alpha = 0.65f)
                         ),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = if (isVoiceActive) colors.accentSurface else Color.Transparent,
-                            contentColor = if (isVoiceActive) colors.accent else Color(0xFFE2E8F0)
+                            containerColor = if (isMuted) Color.Transparent else colors.accentSurface,
+                            contentColor = if (isMuted) Color(0xFFE2E8F0) else colors.accent
                         )
                     ) {
                         Icon(
-                            imageVector = if (isVoiceActive) Icons.Outlined.VolumeOff else Icons.Outlined.RecordVoiceOver,
+                            imageVector = if (isMuted) Icons.AutoMirrored.Outlined.VolumeOff else Icons.AutoMirrored.Outlined.VolumeUp,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (isVoiceActive) "Silenciar voz" else "Narrar en voz",
+                            text = if (isMuted) "Activar audio" else "Silenciar",
                             style = MaterialTheme.typography.labelMedium
                         )
                     }

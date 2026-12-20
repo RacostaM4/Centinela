@@ -245,7 +245,7 @@ fun GuideScreen(
             GuideSectionHeader(
                 icon = Icons.Outlined.Shield,
                 title = "Guía de Amenazas Reales",
-                subtitle = "13 videos integrados 100% offline con ejemplos claros, riesgos y protección."
+                subtitle = "13 videoguías narradas 100% offline con ejemplos claros, riesgos y protección."
             )
         }
 
@@ -618,7 +618,7 @@ private fun ThreatVideoGuideCard(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Video offline · 0:26 + voz opcional",
+                text = "Videoguía narrada · 100% offline",
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.textMuted
             )
