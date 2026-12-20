@@ -1,5 +1,6 @@
 package com.noctuasilens.centinela.ui.guide
 
+import com.noctuasilens.centinela.core.i18n.AppLanguage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -66,6 +67,24 @@ class ThreatGuideCatalogTest {
             assertTrue("Height < 180 for ${file.name}: $height", height >= 180)
             assertEquals("Odd width for ${file.name}: $width", 0, width % 2)
             assertEquals("Odd height for ${file.name}: $height", 0, height % 2)
+        }
+    }
+
+    @Test
+    fun `english threat catalog contains all 13 threats with distinct translations`() {
+        val esThreats = ThreatGuideCatalog.threatsFor(AppLanguage.SPANISH)
+        val enThreats = ThreatGuideCatalog.threatsFor(AppLanguage.ENGLISH)
+        assertEquals(13, enThreats.size)
+        assertEquals(esThreats.map { it.id }.toSet(), enThreats.map { it.id }.toSet())
+
+        val esById = esThreats.associateBy { it.id }
+        enThreats.forEach { en ->
+            val es = esById.getValue(en.id)
+            assertEquals("Expected 3 EN risks for ${en.id}", 3, en.risks.size)
+            assertEquals("Expected 3 EN protection steps for ${en.id}", 3, en.howToProtect.size)
+            assertTrue("EN whatIs matches ES for ${en.id}", en.whatIs.isNotBlank() && en.whatIs != es.whatIs)
+            assertTrue("EN whyItMatters matches ES for ${en.id}", en.whyItMatters.isNotBlank() && en.whyItMatters != es.whyItMatters)
+            assertTrue("EN subtitle matches ES for ${en.id}", en.subtitle.isNotBlank() && en.subtitle != es.subtitle)
         }
     }
 }

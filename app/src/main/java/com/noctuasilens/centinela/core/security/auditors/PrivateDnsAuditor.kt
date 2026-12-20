@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.os.Build
 import android.provider.Settings
+import com.noctuasilens.centinela.core.i18n.trSync
 import com.noctuasilens.centinela.core.security.SecurityAuditor
 import com.noctuasilens.centinela.domain.model.CheckCategory
 import com.noctuasilens.centinela.domain.model.CheckEducation
@@ -25,20 +26,59 @@ class PrivateDnsAuditor : SecurityAuditor {
         Settings.ACTION_WIFI_SETTINGS
     )
 
-    private val education = CheckEducation(
-        whyItMatters = "Sin DNS cifrado, tu proveedor de internet o cualquier red Wi-Fi pública puede ver qué dominios visitas y manipular respuestas. Un DNS privado con filtrado bloquea rastreadores y sitios maliciosos antes de que carguen.",
-        whatWeCheck = "Centinela inspecciona LinkProperties en la red activa para comprobar si DNS-over-TLS (DoT) está activo y si apunta a un servidor personalizado.",
+    private fun buildEducation(): CheckEducation = CheckEducation(
+        whyItMatters = trSync(
+            "Sin DNS cifrado, tu proveedor de internet o cualquier red Wi-Fi pública puede ver qué dominios visitas y manipular respuestas. Un DNS privado con filtrado bloquea rastreadores y sitios maliciosos antes de que carguen.",
+            "Without encrypted DNS, your ISP or any public Wi-Fi network can see which domains you visit and tamper with responses. A filtering private DNS blocks trackers and malicious sites before they load."
+        ),
+        whatWeCheck = trSync(
+            "Centinela inspecciona LinkProperties en la red activa para comprobar si DNS-over-TLS (DoT) está activo y si apunta a un servidor personalizado.",
+            "Centinela inspects LinkProperties on the active network to check whether DNS-over-TLS (DoT) is active and whether it points to a custom server."
+        ),
         stepByStepFix = listOf(
-            "Pulsa el botón para abrir 'Más conexiones' (o entra en Ajustes → Red e Internet / Conexiones).",
-            "Toca en 'DNS privado' (donde aparecen Desactivado, Automático y Nombre de host del proveedor).",
-            "Selecciona 'Nombre de host del proveedor de DNS privado'.",
-            "Escribe un proveedor confiable con filtrado, por ejemplo: dns.quad9.net (seguridad), dns.adguard-dns.com (rastreadores) o security.cloudflare-dns.com.",
-            "Pulsa Guardar."
+            trSync(
+                "Pulsa el botón para abrir 'Más conexiones' (o entra en Ajustes → Red e Internet / Conexiones).",
+                "Tap the button to open 'More connections' (or go to Settings → Network & internet / Connections)."
+            ),
+            trSync(
+                "Toca en 'DNS privado' (donde aparecen Desactivado, Automático y Nombre de host del proveedor).",
+                "Tap 'Private DNS' (where Off, Automatic, and Private DNS provider hostname appear)."
+            ),
+            trSync(
+                "Selecciona 'Nombre de host del proveedor de DNS privado'.",
+                "Select 'Private DNS provider hostname'."
+            ),
+            trSync(
+                "Escribe un proveedor confiable con filtrado, por ejemplo: dns.quad9.net (seguridad), dns.adguard-dns.com (rastreadores) o security.cloudflare-dns.com.",
+                "Enter a trusted filtering provider, such as: dns.quad9.net (security), dns.adguard-dns.com (trackers), or security.cloudflare-dns.com."
+            ),
+            trSync(
+                "Pulsa Guardar.",
+                "Tap Save."
+            )
         ),
         securityScale = listOf(
-            "DNS del ISP o red Wi-Fi (Sin cifrar)" to "Las consultas viajan en texto plano y quedan expuestas a monitoreo o bloqueo en redes públicas.",
-            "DNS Privado en modo Automático (Cifrado básico)" to "Cifra la consulta si el servidor lo soporta, pero no garantiza filtrado contra rastreadores ni malware.",
-            "DNS Privado personalizado con filtrado (Recomendado)" to "Fuerza cifrado DNS-over-TLS constante y bloquea dominios de rastreo, phishing y malware a nivel de sistema."
+            trSync(
+                "DNS del ISP o red Wi-Fi (Sin cifrar)",
+                "ISP or Wi-Fi DNS (Unencrypted)"
+            ) to trSync(
+                "Las consultas viajan en texto plano y quedan expuestas a monitoreo o bloqueo en redes públicas.",
+                "Queries travel in plaintext and are exposed to monitoring or blocking on public networks."
+            ),
+            trSync(
+                "DNS Privado en modo Automático (Cifrado básico)",
+                "Private DNS in Automatic mode (Basic encryption)"
+            ) to trSync(
+                "Cifra la consulta si el servidor lo soporta, pero no garantiza filtrado contra rastreadores ni malware.",
+                "Encrypts the query if supported by the server, but does not guarantee filtering against trackers or malware."
+            ),
+            trSync(
+                "DNS Privado personalizado con filtrado (Recomendado)",
+                "Custom filtering Private DNS (Recommended)"
+            ) to trSync(
+                "Fuerza cifrado DNS-over-TLS constante y bloquea dominios de rastreo, phishing y malware a nivel de sistema.",
+                "Enforces constant DNS-over-TLS encryption and blocks tracking, phishing, and malware domains system-wide."
+            )
         )
     )
 
@@ -46,15 +86,21 @@ class PrivateDnsAuditor : SecurityAuditor {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
             return SecurityCheck(
                 id = checkId,
-                title = "DNS Privado",
-                shortDescription = "No disponible nativamente en Android 8.",
+                title = trSync("DNS Privado", "Private DNS"),
+                shortDescription = trSync(
+                    "No disponible nativamente en Android 8.",
+                    "Not natively available on Android 8."
+                ),
                 status = CheckStatus.UNKNOWN,
-                technicalDetails = "El soporte nativo de DNS Privado (DoT) se introdujo en Android 9 (API 28). En esta versión se recomienda usar una app VPN/DNS confiable.",
+                technicalDetails = trSync(
+                    "El soporte nativo de DNS Privado (DoT) se introdujo en Android 9 (API 28). En esta versión se recomienda usar una app VPN/DNS confiable.",
+                    "Native Private DNS (DoT) support was introduced in Android 9 (API 28). On this version, using a trusted VPN/DNS app is recommended."
+                ),
                 category = CheckCategory.NETWORK_PRIVACY,
                 rank = UserRank.APRENDIZ,
                 pointsWeight = 7,
                 remedyAction = RemedyAction.None,
-                education = education
+                education = buildEducation()
             )
         }
 
@@ -65,19 +111,25 @@ class PrivateDnsAuditor : SecurityAuditor {
         if (linkProperties == null) {
             return SecurityCheck(
                 id = checkId,
-                title = "DNS Privado",
-                shortDescription = "Sin conexión de red activa para verificar.",
+                title = trSync("DNS Privado", "Private DNS"),
+                shortDescription = trSync(
+                    "Sin conexión de red activa para verificar.",
+                    "No active network connection to verify."
+                ),
                 status = CheckStatus.UNKNOWN,
-                technicalDetails = "Conéctate a Wi-Fi o datos móviles y vuelve a auditar para inspeccionar el estado del DNS Privado.",
+                technicalDetails = trSync(
+                    "Conéctate a Wi-Fi o datos móviles y vuelve a auditar para inspeccionar el estado del DNS Privado.",
+                    "Connect to Wi-Fi or mobile data and re-run the audit to inspect Private DNS status."
+                ),
                 category = CheckCategory.NETWORK_PRIVACY,
                 rank = UserRank.APRENDIZ,
                 pointsWeight = 7,
                 remedyAction = RemedyAction.OpenSettings(
                     intentAction = Settings.ACTION_AIRPLANE_MODE_SETTINGS,
-                    label = "Abrir Conexiones",
+                    label = trSync("Abrir Conexiones", "Open Connections"),
                     fallbackActions = dnsSettingsFallbacks
                 ),
-                education = education
+                education = buildEducation()
             )
         }
 
@@ -87,49 +139,64 @@ class PrivateDnsAuditor : SecurityAuditor {
         return when {
             isActive && !serverName.isNullOrBlank() -> SecurityCheck(
                 id = checkId,
-                title = "DNS Privado",
-                shortDescription = "Cifrado activo ($serverName).",
+                title = trSync("DNS Privado", "Private DNS"),
+                shortDescription = trSync(
+                    "Cifrado activo ($serverName).",
+                    "Encryption active ($serverName)."
+                ),
                 status = CheckStatus.SECURE,
-                technicalDetails = "Las consultas DNS del dispositivo se cifran mediante DNS-over-TLS usando el proveedor configurado: $serverName.",
+                technicalDetails = trSync(
+                    "Las consultas DNS del dispositivo se cifran mediante DNS-over-TLS usando el proveedor configurado: $serverName.",
+                    "Device DNS queries are encrypted with DNS-over-TLS using the configured provider: $serverName."
+                ),
                 category = CheckCategory.NETWORK_PRIVACY,
                 rank = UserRank.APRENDIZ,
                 pointsWeight = 7,
                 remedyAction = RemedyAction.None,
-                education = education
+                education = buildEducation()
             )
 
             isActive -> SecurityCheck(
                 id = checkId,
-                title = "DNS Privado",
-                shortDescription = "Modo automático activo (sin servidor de filtrado).",
+                title = trSync("DNS Privado", "Private DNS"),
+                shortDescription = trSync(
+                    "Modo automático activo (sin servidor de filtrado).",
+                    "Automatic mode active (no filtering server)."
+                ),
                 status = CheckStatus.WARNING,
-                technicalDetails = "El DNS Privado está en modo Automático. Configurar manualmente un proveedor con filtrado mejora la protección contra rastreadores y phishing.",
+                technicalDetails = trSync(
+                    "El DNS Privado está en modo Automático. Configurar manualmente un proveedor con filtrado mejora la protección contra rastreadores y phishing.",
+                    "Private DNS is in Automatic mode. Manually setting a filtering provider improves protection against trackers and phishing."
+                ),
                 category = CheckCategory.NETWORK_PRIVACY,
                 rank = UserRank.APRENDIZ,
                 pointsWeight = 7,
                 remedyAction = RemedyAction.OpenSettings(
                     intentAction = Settings.ACTION_AIRPLANE_MODE_SETTINGS,
-                    label = "Configurar DNS Privado",
+                    label = trSync("Configurar DNS Privado", "Configure Private DNS"),
                     fallbackActions = dnsSettingsFallbacks
                 ),
-                education = education
+                education = buildEducation()
             )
 
             else -> SecurityCheck(
                 id = checkId,
-                title = "DNS Privado",
-                shortDescription = "DNS Privado desactivado.",
+                title = trSync("DNS Privado", "Private DNS"),
+                shortDescription = trSync("DNS Privado desactivado.", "Private DNS disabled."),
                 status = CheckStatus.WARNING,
-                technicalDetails = "Las resoluciones de nombres de dominio no están protegidas por DNS-over-TLS a nivel de sistema. Entra en Más conexiones → DNS privado para configurarlo.",
+                technicalDetails = trSync(
+                    "Las resoluciones de nombres de dominio no están protegidas por DNS-over-TLS a nivel de sistema. Entra en Más conexiones → DNS privado para configurarlo.",
+                    "Domain name lookups are not protected by system-wide DNS-over-TLS. Go to More connections → Private DNS to configure it."
+                ),
                 category = CheckCategory.NETWORK_PRIVACY,
                 rank = UserRank.APRENDIZ,
                 pointsWeight = 7,
                 remedyAction = RemedyAction.OpenSettings(
                     intentAction = Settings.ACTION_AIRPLANE_MODE_SETTINGS,
-                    label = "Activar DNS Privado",
+                    label = trSync("Activar DNS Privado", "Enable Private DNS"),
                     fallbackActions = dnsSettingsFallbacks
                 ),
-                education = education
+                education = buildEducation()
             )
         }
     }

@@ -51,6 +51,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noctuasilens.centinela.R
+import com.noctuasilens.centinela.core.i18n.LocalAppLanguage
+import com.noctuasilens.centinela.core.i18n.tr
+import com.noctuasilens.centinela.core.i18n.trSync
 import com.noctuasilens.centinela.core.rewards.AppIconManager
 import com.noctuasilens.centinela.core.rewards.AppIconOption
 import com.noctuasilens.centinela.core.rewards.ExifCleaner
@@ -64,6 +67,7 @@ fun ExifCleanerSheet(
     onDismiss: () -> Unit
 ) {
     val colors = CentinelaThemeTokens.colors
+    val lang = LocalAppLanguage.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -81,7 +85,15 @@ fun ExifCleanerSheet(
                 ExifCleaner.inspect(context, uri)
                     .onSuccess { inspection = it }
                     .onFailure {
-                        Toast.makeText(context, "No se pudo analizar la imagen", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            context,
+                            trSync(
+                                "No se pudo analizar la imagen",
+                                "Could not analyze image",
+                                lang
+                            ),
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
             }
         }
@@ -103,17 +115,20 @@ fun ExifCleanerSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
-                text = "ARSENAL · NIVEL CENTINELA",
+                text = tr("ARSENAL · NIVEL CENTINELA", "ARSENAL · SENTINEL LEVEL"),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 color = colors.accent
             )
             Text(
-                text = "Limpiador de Metadatos EXIF",
+                text = tr("Limpiador de Metadatos EXIF", "EXIF Metadata Cleaner"),
                 style = MaterialTheme.typography.headlineMedium,
                 color = colors.textPrimary
             )
             Text(
-                text = "Las fotos suelen guardar coordenadas GPS exactas, modelo de teléfono y fecha. Selecciona una imagen para inspeccionarla y guardar una copia 100% limpia sin alterar la original.",
+                text = tr(
+                    "Las fotos suelen guardar coordenadas GPS exactas, modelo de teléfono y fecha. Selecciona una imagen para inspeccionarla y guardar una copia 100% limpia sin alterar la original.",
+                    "Photos often store exact GPS coordinates, phone model, and date. Select an image to inspect it and save a 100% clean copy without modifying the original."
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )
@@ -130,12 +145,18 @@ fun ExifCleanerSheet(
             ) {
                 Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(if (selectedUri == null) "Seleccionar foto de la galería" else "Elegir otra foto")
+                Text(
+                    if (selectedUri == null) {
+                        tr("Seleccionar foto de la galería", "Select photo from gallery")
+                    } else {
+                        tr("Elegir otra foto", "Choose another photo")
+                    }
+                )
             }
 
             inspection?.let { result ->
                 HorizontalDivider(color = colors.surfaceBorder)
-                val items = result.foundItems
+                val items = result.localizedFoundItems(lang)
                 val statusColor = if (items.isEmpty()) colors.securityGreen else colors.securityRed
 
                 Box(
@@ -149,16 +170,25 @@ fun ExifCleanerSheet(
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
                             text = if (items.isEmpty()) {
-                                "Sin metadatos sensibles detectados"
+                                tr(
+                                    "Sin metadatos sensibles detectados",
+                                    "No sensitive metadata detected"
+                                )
                             } else {
-                                "Metadatos ocultos encontrados (${items.size}):"
+                                tr(
+                                    "Metadatos ocultos encontrados (${items.size}):",
+                                    "Hidden metadata found (${items.size}):"
+                                )
                             },
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                             color = statusColor
                         )
                         if (items.isEmpty()) {
                             Text(
-                                text = "Esta imagen no contiene coordenadas GPS ni modelo de cámara visibles en EXIF. Aun así puedes generar una copia re-codificada limpia.",
+                                text = tr(
+                                    "Esta imagen no contiene coordenadas GPS ni modelo de cámara visibles en EXIF. Aun así puedes generar una copia re-codificada limpia.",
+                                    "This image contains no visible GPS coordinates or camera model in EXIF. You can still generate a clean re-encoded copy."
+                                ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.textSecondary
                             )
@@ -183,14 +213,22 @@ fun ExifCleanerSheet(
                                 .onSuccess { fileName ->
                                     Toast.makeText(
                                         context,
-                                        "Copia limpia guardada en Galería/Centinela ($fileName)",
+                                        trSync(
+                                            "Copia limpia guardada en Galería/Centinela ($fileName)",
+                                            "Clean copy saved to Gallery/Centinela ($fileName)",
+                                            lang
+                                        ),
                                         Toast.LENGTH_LONG
                                     ).show()
                                 }
                                 .onFailure {
                                     Toast.makeText(
                                         context,
-                                        "No se pudo guardar la copia limpia",
+                                        trSync(
+                                            "No se pudo guardar la copia limpia",
+                                            "Could not save clean copy",
+                                            lang
+                                        ),
                                         Toast.LENGTH_SHORT
                                     ).show()
                                 }
@@ -208,7 +246,13 @@ fun ExifCleanerSheet(
                 ) {
                     Icon(Icons.Outlined.CleaningServices, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(if (isProcessing) "Limpiando..." else "Limpiar y guardar copia segura")
+                    Text(
+                        if (isProcessing) {
+                            tr("Limpiando...", "Cleaning...")
+                        } else {
+                            tr("Limpiar y guardar copia segura", "Clean and save safe copy")
+                        }
+                    )
                 }
             }
         }
@@ -221,6 +265,7 @@ fun AppIconSwitcherSheet(
     onDismiss: () -> Unit
 ) {
     val colors = CentinelaThemeTokens.colors
+    val lang = LocalAppLanguage.current
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var currentOption by remember { mutableStateOf(AppIconManager.getCurrentIcon(context)) }
@@ -241,17 +286,26 @@ fun AppIconSwitcherSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "PRIVACIDAD FÍSICA · NIVEL CENTINELA",
+                text = tr(
+                    "PRIVACIDAD FÍSICA · NIVEL CENTINELA",
+                    "PHYSICAL PRIVACY · SENTINEL LEVEL"
+                ),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 color = colors.accent
             )
             Text(
-                text = "Selector de Ícono y Modo Discreto",
+                text = tr(
+                    "Selector de Ícono y Modo Discreto",
+                    "App Icon & Discreet Mode Selector"
+                ),
                 style = MaterialTheme.typography.headlineMedium,
                 color = colors.textPrimary
             )
             Text(
-                text = "Elige cómo aparece Centinela en tu pantalla de inicio. Android puede tardar unos segundos en actualizar el ícono del lanzador.",
+                text = tr(
+                    "Elige cómo aparece Centinela en tu pantalla de inicio. Android puede tardar unos segundos en actualizar el ícono del lanzador.",
+                    "Choose how Centinela appears on your home screen. Android may take a few seconds to update the launcher icon."
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )
@@ -281,7 +335,11 @@ fun AppIconSwitcherSheet(
                             currentOption = option
                             Toast.makeText(
                                 context,
-                                "Ícono '${option.title}' aplicado",
+                                trSync(
+                                    "Ícono '${option.localizedTitle(lang)}' aplicado",
+                                    "Icon '${option.localizedTitle(lang)}' applied",
+                                    lang
+                                ),
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
@@ -297,7 +355,7 @@ fun AppIconSwitcherSheet(
                     ) {
                         Image(
                             painter = painterResource(id = iconRes),
-                            contentDescription = option.title,
+                            contentDescription = option.localizedTitle(lang),
                             modifier = Modifier.size(44.dp)
                         )
                     }
@@ -306,12 +364,12 @@ fun AppIconSwitcherSheet(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = option.title,
+                            text = option.localizedTitle(lang),
                             style = MaterialTheme.typography.titleMedium,
                             color = colors.textPrimary
                         )
                         Text(
-                            text = option.description,
+                            text = option.localizedDescription(lang),
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.textSecondary
                         )
@@ -321,7 +379,7 @@ fun AppIconSwitcherSheet(
                         Spacer(modifier = Modifier.width(8.dp))
                         Icon(
                             imageVector = Icons.Outlined.CheckCircle,
-                            contentDescription = "Activo",
+                            contentDescription = tr("Activo", "Active"),
                             tint = colors.securityGreen,
                             modifier = Modifier.size(20.dp)
                         )

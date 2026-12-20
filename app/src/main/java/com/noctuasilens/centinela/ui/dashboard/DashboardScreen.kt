@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.noctuasilens.centinela.core.i18n.tr
 import com.noctuasilens.centinela.domain.model.CheckCategory
 import com.noctuasilens.centinela.domain.model.CheckStatus
 import com.noctuasilens.centinela.domain.model.RemedyAction
@@ -52,33 +53,45 @@ import com.noctuasilens.centinela.ui.dashboard.components.SecurityCheckCard
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
 
 private enum class AuditSectionGroup(
-    val title: String,
-    val subtitle: String,
+    val titleEs: String,
+    val titleEn: String,
+    val subtitleEs: String,
+    val subtitleEn: String,
     val icon: ImageVector
 ) {
     DEVICE_AND_SCREEN(
-        title = "Dispositivo Físico y Pantalla",
-        subtitle = "Bloqueo, cifrado local y privacidad frente a acceso físico.",
+        titleEs = "Dispositivo Físico y Pantalla",
+        titleEn = "Physical Device & Screen",
+        subtitleEs = "Bloqueo, cifrado local y privacidad frente a acceso físico.",
+        subtitleEn = "Locking, local encryption, and privacy against physical access.",
         icon = Icons.Outlined.PhonelinkLock
     ),
     ACCOUNTS_AND_AUTH(
-        title = "Cuentas, Claves y Respaldo",
-        subtitle = "Gestores de contraseñas, segundo factor 2FA y nube cifrada.",
+        titleEs = "Cuentas, Claves y Respaldo",
+        titleEn = "Accounts, Keys & Backup",
+        subtitleEs = "Gestores de contraseñas, segundo factor 2FA y nube cifrada.",
+        subtitleEn = "Password managers, two-factor auth (2FA), and encrypted cloud.",
         icon = Icons.Outlined.Key
     ),
     NETWORK_AND_CONNECTIONS(
-        title = "Red y Conexiones",
-        subtitle = "Cifrado DNS, tráfico en tránsito y radios inalámbricos.",
+        titleEs = "Red y Conexiones",
+        titleEn = "Network & Connections",
+        subtitleEs = "Cifrado DNS, tráfico en tránsito y radios inalámbricos.",
+        subtitleEn = "DNS encryption, traffic in transit, and wireless radios.",
         icon = Icons.Outlined.WifiLock
     ),
     APPS_AND_PERMISSIONS(
-        title = "Aplicaciones y Permisos",
-        subtitle = "Permisos sensibles, instalación externa y accesibilidad.",
+        titleEs = "Aplicaciones y Permisos",
+        titleEn = "Apps & Permissions",
+        subtitleEs = "Permisos sensibles, instalación externa y accesibilidad.",
+        subtitleEn = "Sensitive permissions, sideloading, and accessibility.",
         icon = Icons.Outlined.Apps
     ),
     SYSTEM_AND_HABIT(
-        title = "Integridad del Sistema y Hábito",
-        subtitle = "Actualizaciones, puertos de depuración, integridad y constancia.",
+        titleEs = "Integridad del Sistema y Hábito",
+        titleEn = "System Integrity & Habit",
+        subtitleEs = "Actualizaciones, puertos de depuración, integridad y constancia.",
+        subtitleEn = "Updates, debugging ports, integrity, and consistency.",
         icon = Icons.Outlined.AdminPanelSettings
     )
 }
@@ -109,10 +122,10 @@ private fun sectionForCategory(category: CheckCategory): AuditSectionGroup = whe
     CheckCategory.DIGITAL_HABIT -> AuditSectionGroup.SYSTEM_AND_HABIT
 }
 
-private enum class AuditFilter(val label: String) {
-    ALL("Todos"),
-    PENDING("Pendientes"),
-    SECURE("Protegidos")
+private enum class AuditFilter(val labelEs: String, val labelEn: String) {
+    ALL("Todos", "All"),
+    PENDING("Pendientes", "Pending"),
+    SECURE("Protegidos", "Protected")
 }
 
 @Composable
@@ -157,7 +170,10 @@ fun DashboardScreen(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "Auditando configuración del dispositivo...",
+                        text = tr(
+                            "Auditando configuración del dispositivo...",
+                            "Auditing device configuration..."
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.textSecondary
                     )
@@ -173,7 +189,10 @@ fun DashboardScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "No se pudo completar el diagnóstico",
+                        text = tr(
+                            "No se pudo completar el diagnóstico",
+                            "Could not complete diagnosis"
+                        ),
                         style = MaterialTheme.typography.titleLarge,
                         color = colors.textPrimary
                     )
@@ -249,7 +268,7 @@ fun DashboardScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = "${filter.label} ($count)",
+                                        text = "${tr(filter.labelEs, filter.labelEn)} ($count)",
                                         style = MaterialTheme.typography.labelMedium.copy(
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                         ),
@@ -291,12 +310,12 @@ fun DashboardScreen(
 
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = section.title,
+                                        text = tr(section.titleEs, section.titleEn),
                                         style = MaterialTheme.typography.titleLarge,
                                         color = colors.textPrimary
                                     )
                                     Text(
-                                        text = section.subtitle,
+                                        text = tr(section.subtitleEs, section.subtitleEn),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = colors.textMuted
                                     )

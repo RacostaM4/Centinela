@@ -1,6 +1,8 @@
 package com.noctuasilens.centinela.domain.model
 
+import com.noctuasilens.centinela.core.i18n.AppLanguage
 import com.noctuasilens.centinela.core.security.AuditEngine
+import com.noctuasilens.centinela.data.preferences.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -139,5 +141,46 @@ class AuditReportAndRankTest {
         assertEquals(UserRank.POLLUELO, UserRank.fromLevel(1))
         assertEquals(UserRank.GRAN_BUHO, UserRank.fromLevel(5))
         assertEquals(UserRank.POLLUELO, UserRank.fromLevel(99))
+    }
+
+    @Test
+    fun `english localization returns distinct non-blank rank, reward, standing, and theme labels`() {
+        UserRank.entries.forEach { rank ->
+            val titleEn = rank.localizedTitle(AppLanguage.ENGLISH)
+            val titleEs = rank.localizedTitle(AppLanguage.SPANISH)
+            val subEn = rank.localizedSubtitle(AppLanguage.ENGLISH)
+            val subEs = rank.localizedSubtitle(AppLanguage.SPANISH)
+            val focusEn = rank.localizedFocusDescription(AppLanguage.ENGLISH)
+            val focusEs = rank.localizedFocusDescription(AppLanguage.SPANISH)
+
+            assertTrue("Blank EN title for $rank", titleEn.isNotBlank())
+            assertTrue("EN title matches ES for $rank", titleEn != titleEs)
+            assertTrue("Blank EN subtitle for $rank", subEn.isNotBlank())
+            assertTrue("EN subtitle matches ES for $rank", subEn != subEs)
+            assertTrue("Blank EN focus for $rank", focusEn.isNotBlank())
+            assertTrue("EN focus matches ES for $rank", focusEn != focusEs)
+
+            val rewardsEn = rewardsForRank(rank, AppLanguage.ENGLISH)
+            val rewardsEs = rewardsForRank(rank, AppLanguage.SPANISH)
+            assertEquals(rewardsEs.size, rewardsEn.size)
+            rewardsEn.zip(rewardsEs).forEach { (en, es) ->
+                assertTrue("Blank EN reward title for ${en.id}", en.title.isNotBlank())
+                assertTrue("Blank EN reward desc for ${en.id}", en.description.isNotBlank())
+                assertTrue("EN reward desc matches ES for ${en.id}", en.description != es.description)
+            }
+        }
+
+        val standingEn = calculateGlobalStanding(null, AppLanguage.ENGLISH)
+        val standingEs = calculateGlobalStanding(null, AppLanguage.SPANISH)
+        assertTrue(standingEn.summary.isNotBlank())
+        assertTrue(standingEn.summary != standingEs.summary)
+
+        ThemeMode.entries.forEach { mode ->
+            val labelEn = mode.localizedLabel(AppLanguage.ENGLISH)
+            assertTrue("Blank EN theme label for $mode", labelEn.isNotBlank())
+            if (mode != ThemeMode.NOCTUA_GOLD) {
+                assertTrue("EN theme label matches ES for $mode", labelEn != mode.localizedLabel(AppLanguage.SPANISH))
+            }
+        }
     }
 }

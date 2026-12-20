@@ -36,6 +36,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.noctuasilens.centinela.core.i18n.AppLanguage
+import com.noctuasilens.centinela.core.i18n.LocalAppLanguage
+import com.noctuasilens.centinela.core.i18n.tr
+import com.noctuasilens.centinela.core.i18n.trSync
 import com.noctuasilens.centinela.data.preferences.ThemeMode
 import com.noctuasilens.centinela.data.preferences.UserSettings
 import com.noctuasilens.centinela.domain.model.UserRank
@@ -46,6 +50,7 @@ fun SettingsScreen(
     settings: UserSettings,
     unlockedRankLevel: Int,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onLanguageChange: (AppLanguage) -> Unit,
     onAutoAuditChange: (Boolean) -> Unit,
     onShowSplashChange: (Boolean) -> Unit,
     onResetDefaults: () -> Unit,
@@ -53,6 +58,7 @@ fun SettingsScreen(
 ) {
     val colors = CentinelaThemeTokens.colors
     val context = LocalContext.current
+    val lang = LocalAppLanguage.current
     val baseThemes = listOf(ThemeMode.SYSTEM, ThemeMode.DARK, ThemeMode.LIGHT)
     val proThemes = ThemeMode.entries.filter { it.isProTheme }
 
@@ -65,29 +71,98 @@ fun SettingsScreen(
     ) {
         item {
             Text(
-                text = "Configuración",
+                text = tr("Configuración", "Settings"),
                 style = MaterialTheme.typography.headlineMedium,
                 color = colors.textPrimary
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Personaliza la apariencia y el comportamiento local de Centinela.",
+                text = tr(
+                    "Personaliza la apariencia y el comportamiento local de Centinela.",
+                    "Customize Centinela's appearance and local behavior."
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )
         }
 
-        // Sección Apariencia
+        // Sección Idioma
         item {
-            SettingsCard(title = "APARIENCIA") {
+            SettingsCard(title = tr("IDIOMA", "LANGUAGE")) {
                 Text(
-                    text = "Tema base",
+                    text = tr("Idioma de la aplicación", "App language"),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Elige entre modo oscuro, claro o seguir el tema del sistema.",
+                    text = tr(
+                        "Cambia entre Español e Inglés al instante sin reiniciar la app.",
+                        "Switch between Spanish and English instantly without restarting."
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textSecondary
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(colors.surfaceElevated)
+                        .border(1.dp, colors.surfaceBorder, RoundedCornerShape(10.dp))
+                        .padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    AppLanguage.entries.forEach { option ->
+                        val selected = settings.language == option
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(
+                                    if (selected) colors.accentSurface else colors.surfaceElevated
+                                )
+                                .then(
+                                    if (selected) {
+                                        Modifier.border(
+                                            1.dp,
+                                            colors.accent.copy(alpha = 0.4f),
+                                            RoundedCornerShape(8.dp)
+                                        )
+                                    } else {
+                                        Modifier
+                                    }
+                                )
+                                .clickable { onLanguageChange(option) }
+                                .padding(vertical = 10.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = option.nativeLabel,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (selected) colors.accent else colors.textSecondary
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Sección Apariencia
+        item {
+            SettingsCard(title = tr("APARIENCIA", "APPEARANCE")) {
+                Text(
+                    text = tr("Tema base", "Base theme"),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = tr(
+                        "Elige entre modo oscuro, claro o seguir el tema del sistema.",
+                        "Choose dark mode, light mode, or follow your system theme."
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textSecondary
                 )
@@ -127,7 +202,7 @@ fun SettingsScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = mode.label,
+                                text = mode.localizedLabel(lang),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = if (selected) colors.accent else colors.textSecondary
                             )
@@ -140,7 +215,7 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = "Temas desbloqueables por rango",
+                    text = tr("Temas desbloqueables por rango", "Rank-unlockable themes"),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary
                 )
@@ -151,6 +226,7 @@ fun SettingsScreen(
                         val unlocked = unlockedRankLevel >= mode.requiredRankLevel
                         val selected = settings.themeMode == mode
                         val reqRank = UserRank.fromLevel(mode.requiredRankLevel)
+                        val reqRankTitle = reqRank.localizedTitle(lang)
 
                         Row(
                             modifier = Modifier
@@ -168,7 +244,11 @@ fun SettingsScreen(
                                     } else {
                                         Toast.makeText(
                                             context,
-                                            "Completa el 100% del rango ${reqRank.title} para desbloquear este tema",
+                                            trSync(
+                                                "Completa el 100% del rango $reqRankTitle para desbloquear este tema",
+                                                "Complete 100% of the $reqRankTitle rank to unlock this theme",
+                                                lang
+                                            ),
                                             Toast.LENGTH_SHORT
                                         ).show()
                                     }
@@ -179,12 +259,19 @@ fun SettingsScreen(
                         ) {
                             Column {
                                 Text(
-                                    text = mode.label,
+                                    text = mode.localizedLabel(lang),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = if (unlocked) colors.textPrimary else colors.textMuted
                                 )
                                 Text(
-                                    text = if (unlocked) "Desbloqueado (${reqRank.title} 100%)" else "Requiere completar Nivel ${reqRank.levelNumber} · ${reqRank.title}",
+                                    text = if (unlocked) {
+                                        tr("Desbloqueado ($reqRankTitle 100%)", "Unlocked ($reqRankTitle 100%)")
+                                    } else {
+                                        tr(
+                                            "Requiere completar Nivel ${reqRank.levelNumber} · $reqRankTitle",
+                                            "Requires completing Level ${reqRank.levelNumber} · $reqRankTitle"
+                                        )
+                                    },
                                     style = MaterialTheme.typography.labelSmall,
                                     color = colors.textMuted
                                 )
@@ -193,14 +280,14 @@ fun SettingsScreen(
                             if (selected) {
                                 Icon(
                                     imageVector = Icons.Outlined.CheckCircle,
-                                    contentDescription = "Seleccionado",
+                                    contentDescription = tr("Seleccionado", "Selected"),
                                     tint = colors.accent,
                                     modifier = Modifier.size(18.dp)
                                 )
                             } else if (!unlocked) {
                                 Icon(
                                     imageVector = Icons.Outlined.Lock,
-                                    contentDescription = "Bloqueado",
+                                    contentDescription = tr("Bloqueado", "Locked"),
                                     tint = colors.textMuted,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -213,10 +300,13 @@ fun SettingsScreen(
 
         // Sección Auditoría y Comportamiento
         item {
-            SettingsCard(title = "COMPORTAMIENTO") {
+            SettingsCard(title = tr("COMPORTAMIENTO", "BEHAVIOR")) {
                 SettingsToggleRow(
-                    title = "Re-auditar al volver a la app",
-                    description = "Actualiza el diagnóstico automáticamente al regresar desde Ajustes del sistema.",
+                    title = tr("Re-auditar al volver a la app", "Re-audit on return"),
+                    description = tr(
+                        "Actualiza el diagnóstico automáticamente al regresar desde Ajustes del sistema.",
+                        "Automatically refreshes the diagnosis when returning from system Settings."
+                    ),
                     checked = settings.autoAuditOnResume,
                     onCheckedChange = onAutoAuditChange
                 )
@@ -228,8 +318,11 @@ fun SettingsScreen(
                 )
 
                 SettingsToggleRow(
-                    title = "Pantalla de carga al iniciar",
-                    description = "Muestra la presentación breve de Centinela al abrir la aplicación.",
+                    title = tr("Pantalla de carga al iniciar", "Launch splash screen"),
+                    description = tr(
+                        "Muestra la presentación breve de Centinela al abrir la aplicación.",
+                        "Shows the brief Centinela intro animation when opening the app."
+                    ),
                     checked = settings.showSplashOnLaunch,
                     onCheckedChange = onShowSplashChange
                 )
@@ -238,15 +331,18 @@ fun SettingsScreen(
 
         // Sección Privacidad y Restablecer
         item {
-            SettingsCard(title = "PRIVACIDAD Y DATOS") {
+            SettingsCard(title = tr("PRIVACIDAD Y DATOS", "PRIVACY & DATA")) {
                 Text(
-                    text = "Sin cuentas ni telemetría",
+                    text = tr("Sin cuentas ni telemetría", "No accounts or telemetry"),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Todas las preferencias se guardan exclusivamente en este dispositivo. Centinela no solicita permisos de red ni envía información externa.",
+                    text = tr(
+                        "Todas las preferencias se guardan exclusivamente en este dispositivo. Centinela no solicita permisos de red ni envía información externa.",
+                        "All preferences are stored exclusively on this device. Centinela requests no network permissions and sends no external data."
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textSecondary
                 )
@@ -262,7 +358,7 @@ fun SettingsScreen(
                     )
                 ) {
                     Text(
-                        text = "Restablecer valores predeterminados",
+                        text = tr("Restablecer valores predeterminados", "Reset to defaults"),
                         style = MaterialTheme.typography.labelLarge
                     )
                 }

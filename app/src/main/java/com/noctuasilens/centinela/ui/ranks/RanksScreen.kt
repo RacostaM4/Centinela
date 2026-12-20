@@ -53,6 +53,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.noctuasilens.centinela.core.i18n.LocalAppLanguage
+import com.noctuasilens.centinela.core.i18n.tr
+import com.noctuasilens.centinela.core.i18n.trSync
 import com.noctuasilens.centinela.core.rewards.WallpaperGenerator
 import com.noctuasilens.centinela.core.security.AuditEngine
 import com.noctuasilens.centinela.data.preferences.ThemeMode
@@ -85,9 +88,10 @@ fun RanksScreen(
     modifier: Modifier = Modifier
 ) {
     val colors = CentinelaThemeTokens.colors
+    val lang = LocalAppLanguage.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val standing = calculateGlobalStanding(report)
+    val standing = calculateGlobalStanding(report, lang)
     val animatedPercentile by animateFloatAsState(
         targetValue = standing.aheadOfPercent / 100f,
         label = "globalPercentileAnimation"
@@ -161,7 +165,10 @@ fun RanksScreen(
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = "TOP ${standing.topPercent}% MUNDIAL",
+                        text = tr(
+                            "TOP ${standing.topPercent}% MUNDIAL",
+                            "TOP ${standing.topPercent}% WORLDWIDE"
+                        ),
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.sp
@@ -173,7 +180,10 @@ fun RanksScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Por encima del ${standing.aheadOfPercent}%",
+                    text = tr(
+                        "Por encima del ${standing.aheadOfPercent}%",
+                        "Ahead of ${standing.aheadOfPercent}%"
+                    ),
                     style = MaterialTheme.typography.headlineLarge.copy(
                         fontWeight = FontWeight.Bold,
                         fontFeatureSettings = "tnum"
@@ -185,12 +195,18 @@ fun RanksScreen(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 val rankStatusLine = when {
-                    effectiveCompletedLevel >= 5 -> "Rango conquistado: Gran Búho · Defensa de Élite"
+                    effectiveCompletedLevel >= 5 -> tr(
+                        "Rango conquistado: Gran Búho · Defensa de Élite",
+                        "Rank achieved: Grand Owl · Elite Defense"
+                    )
                     effectiveCompletedLevel >= 1 -> {
                         val nextTarget = UserRank.fromLevel(effectiveCompletedLevel + 1)
-                        "Rango conquistado: ${heroRank.title} · Rumbo a: ${nextTarget.title}"
+                        tr(
+                            "Rango conquistado: ${heroRank.localizedTitle(lang)} · Rumbo a: ${nextTarget.localizedTitle(lang)}",
+                            "Rank achieved: ${heroRank.localizedTitle(lang)} · Next: ${nextTarget.localizedTitle(lang)}"
+                        )
                     }
-                    else -> "En curso: Polluelo · Nivel 1"
+                    else -> tr("En curso: Polluelo · Nivel 1", "In progress: Fledgling · Level 1")
                 }
 
                 Text(
@@ -226,7 +242,10 @@ fun RanksScreen(
                 if (progress.bestSecurityScore > 0) {
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "Récord personal: ${progress.bestSecurityScore}%",
+                        text = tr(
+                            "Récord personal: ${progress.bestSecurityScore}%",
+                            "Personal best: ${progress.bestSecurityScore}%"
+                        ),
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontWeight = FontWeight.SemiBold,
                             fontFeatureSettings = "tnum"
@@ -250,13 +269,19 @@ fun RanksScreen(
 
         item {
             Text(
-                text = "Evolución de Rangos y Recompensas",
+                text = tr(
+                    "Evolución de Rangos y Recompensas",
+                    "Rank Progression & Rewards"
+                ),
                 style = MaterialTheme.typography.titleLarge,
                 color = colors.textPrimary
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "Cada nivel fortalece tu escudo frente a amenazas reales y desbloquea herramientas, temas y fondos exclusivos.",
+                text = tr(
+                    "Cada nivel fortalece tu escudo frente a amenazas reales y desbloquea herramientas, temas y fondos exclusivos.",
+                    "Each level strengthens your shield against real threats and unlocks exclusive tools, themes, and wallpapers."
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )
@@ -269,7 +294,7 @@ fun RanksScreen(
             val isInProgress = rank.levelNumber == (effectiveCompletedLevel + 1) && !isCompleted
             val isUnlocked = isCompleted
             val isHighlighted = isCompleted || isInProgress
-            val rewards = rewardsForRank(rank)
+            val rewards = rewardsForRank(rank, lang)
 
             val borderColor = when {
                 isCompleted -> colors.securityGreen.copy(alpha = 0.45f)
@@ -304,15 +329,18 @@ fun RanksScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "${rank.levelNumber}. ${rank.title}",
+                                text = "${rank.levelNumber}. ${rank.localizedTitle(lang)}",
                                 style = MaterialTheme.typography.titleLarge,
                                 color = colors.textPrimary
                             )
 
                             val (badgeLabel, badgeColor) = when {
-                                isCompleted -> "Conquistado" to colors.securityGreen
-                                isInProgress -> "En curso ($currentScore%/$rankThreshold%)" to colors.accent
-                                else -> "Meta: $rankThreshold%" to colors.textMuted
+                                isCompleted -> tr("Conquistado", "Achieved") to colors.securityGreen
+                                isInProgress -> tr(
+                                    "En curso ($currentScore%/$rankThreshold%)",
+                                    "In progress ($currentScore%/$rankThreshold%)"
+                                ) to colors.accent
+                                else -> tr("Meta: $rankThreshold%", "Goal: $rankThreshold%") to colors.textMuted
                             }
 
                             Box(
@@ -332,7 +360,10 @@ fun RanksScreen(
                         Spacer(modifier = Modifier.height(2.dp))
 
                         Text(
-                            text = "${rank.subtitle} · Supera al ${rank.benchmarkAheadPercent}% mundial",
+                            text = tr(
+                                "${rank.localizedSubtitle(lang)} · Supera al ${rank.benchmarkAheadPercent}% mundial",
+                                "${rank.localizedSubtitle(lang)} · Ahead of ${rank.benchmarkAheadPercent}% worldwide"
+                            ),
                             style = MaterialTheme.typography.labelMedium,
                             color = if (isHighlighted) colors.accent else colors.textSecondary
                         )
@@ -340,7 +371,7 @@ fun RanksScreen(
                         Spacer(modifier = Modifier.height(4.dp))
 
                         Text(
-                            text = rank.focusDescription,
+                            text = rank.localizedFocusDescription(lang),
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.textMuted
                         )
@@ -389,9 +420,15 @@ fun RanksScreen(
 
                     Text(
                         text = when {
-                            isUnlocked -> "RECOMPENSAS DESBLOQUEADAS"
-                            isInProgress -> "ALCANZA $rankThreshold% DE DEFENSA PARA DESBLOQUEAR"
-                            else -> "RECOMPENSAS AL ALCANZAR $rankThreshold% DE DEFENSA"
+                            isUnlocked -> tr("RECOMPENSAS DESBLOQUEADAS", "UNLOCKED REWARDS")
+                            isInProgress -> tr(
+                                "ALCANZA $rankThreshold% DE DEFENSA PARA DESBLOQUEAR",
+                                "REACH $rankThreshold% DEFENSE TO UNLOCK"
+                            )
+                            else -> tr(
+                                "RECOMPENSAS AL ALCANZAR $rankThreshold% DE DEFENSA",
+                                "REWARDS AT $rankThreshold% DEFENSE"
+                            )
                         },
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.Bold,
@@ -412,7 +449,11 @@ fun RanksScreen(
                                     if (!isUnlocked) {
                                         Toast.makeText(
                                             context,
-                                            "Alcanza $rankThreshold% de defensa en Auditoría para desbloquear ${rank.title}",
+                                            trSync(
+                                                "Alcanza $rankThreshold% de defensa en Auditoría para desbloquear ${rank.localizedTitle(lang)}",
+                                                "Reach $rankThreshold% defense in Audit to unlock ${rank.localizedTitle(lang)}",
+                                                lang
+                                            ),
                                             Toast.LENGTH_SHORT
                                         ).show()
                                         return@RewardRow
@@ -424,7 +465,11 @@ fun RanksScreen(
                                                 onApplyTheme(mode)
                                                 Toast.makeText(
                                                     context,
-                                                    "Tema '${mode.label}' activado",
+                                                    trSync(
+                                                        "Tema '${mode.localizedLabel(lang)}' activado",
+                                                        "Theme '${mode.localizedLabel(lang)}' activated",
+                                                        lang
+                                                    ),
                                                     Toast.LENGTH_SHORT
                                                 ).show()
                                             }
@@ -444,13 +489,21 @@ fun RanksScreen(
                                                 result.onSuccess { fileName ->
                                                     Toast.makeText(
                                                         context,
-                                                        "Fondo guardado en Galería/Centinela ($fileName)",
+                                                        trSync(
+                                                            "Fondo guardado en Galería/Centinela ($fileName)",
+                                                            "Wallpaper saved to Gallery/Centinela ($fileName)",
+                                                            lang
+                                                        ),
                                                         Toast.LENGTH_LONG
                                                     ).show()
                                                 }.onFailure {
                                                     Toast.makeText(
                                                         context,
-                                                        "No se pudo guardar el fondo en la galería",
+                                                        trSync(
+                                                            "No se pudo guardar el fondo en la galería",
+                                                            "Could not save wallpaper to gallery",
+                                                            lang
+                                                        ),
                                                         Toast.LENGTH_SHORT
                                                     ).show()
                                                 }
@@ -535,7 +588,7 @@ private fun RewardRow(
             Spacer(modifier = Modifier.width(8.dp))
             Icon(
                 imageVector = Icons.Outlined.CheckCircle,
-                contentDescription = "Activo",
+                contentDescription = tr("Activo", "Active"),
                 tint = colors.securityGreen,
                 modifier = Modifier.size(18.dp)
             )
@@ -543,10 +596,10 @@ private fun RewardRow(
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = when (reward.kind) {
-                    RewardKind.THEME -> "Aplicar"
-                    RewardKind.WALLPAPER -> "Guardar"
-                    RewardKind.SHARE_RANK_CARD -> "Compartir"
-                    else -> "Abrir"
+                    RewardKind.THEME -> tr("Aplicar", "Apply")
+                    RewardKind.WALLPAPER -> tr("Guardar", "Save")
+                    RewardKind.SHARE_RANK_CARD -> tr("Compartir", "Share")
+                    else -> tr("Abrir", "Open")
                 },
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                 color = colors.accent
@@ -555,17 +608,28 @@ private fun RewardRow(
     }
 }
 
+@Composable
 private fun shieldProtectionForRank(rank: UserRank): String = when (rank) {
-    UserRank.POLLUELO ->
-        "Blindaje: frena acceso físico casual por robo o extravío, extracción de archivos sin cifrar y manipulación vía cable USB."
-    UserRank.APRENDIZ ->
-        "Blindaje: frena espionaje de navegación DNS por operadoras, robo por contraseñas repetidas y apps con permisos abusivos."
-    UserRank.VIGILANTE ->
-        "Blindaje: frena secuestro de cuentas por SIM Swapping, espionaje en redes Wi-Fi públicas e instalación de troyanos APK."
-    UserRank.CENTINELA ->
-        "Blindaje: frena lectura de códigos 2FA en pantalla bloqueada, rastreo inalámbrico BLE/NFC y alteraciones de integridad del sistema."
-    UserRank.GRAN_BUHO ->
-        "Blindaje: frena stalkerware por abuso de accesibilidad, degradación silenciosa de defensas y ataques de ingeniería social."
+    UserRank.POLLUELO -> tr(
+        "Blindaje: frena acceso físico casual por robo o extravío, extracción de archivos sin cifrar y manipulación vía cable USB.",
+        "Protection: blocks casual physical access after theft or loss, extraction of unencrypted files, and USB cable tampering."
+    )
+    UserRank.APRENDIZ -> tr(
+        "Blindaje: frena espionaje de navegación DNS por operadoras, robo por contraseñas repetidas y apps con permisos abusivos.",
+        "Protection: blocks ISP DNS browsing snooping, reused-password theft, and apps with abusive permissions."
+    )
+    UserRank.VIGILANTE -> tr(
+        "Blindaje: frena secuestro de cuentas por SIM Swapping, espionaje en redes Wi-Fi públicas e instalación de troyanos APK.",
+        "Protection: blocks SIM swapping account takeovers, public Wi-Fi snooping, and trojan APK installs."
+    )
+    UserRank.CENTINELA -> tr(
+        "Blindaje: frena lectura de códigos 2FA en pantalla bloqueada, rastreo inalámbrico BLE/NFC y alteraciones de integridad del sistema.",
+        "Protection: blocks reading 2FA codes on the lock screen, BLE/NFC wireless tracking, and system integrity tampering."
+    )
+    UserRank.GRAN_BUHO -> tr(
+        "Blindaje: frena stalkerware por abuso de accesibilidad, degradación silenciosa de defensas y ataques de ingeniería social.",
+        "Protection: blocks accessibility-abusing stalkerware, silent defense degradation, and social engineering attacks."
+    )
 }
 
 @Composable
@@ -574,6 +638,7 @@ private fun NextRankMotivatorCard(
     report: AuditReport?
 ) {
     val colors = CentinelaThemeTokens.colors
+    val lang = LocalAppLanguage.current
 
     if (effectiveCompletedLevel >= 5) {
         Column(
@@ -593,7 +658,10 @@ private fun NextRankMotivatorCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "CIMA CONQUISTADA · GRAN BÚHO",
+                    text = tr(
+                        "CIMA CONQUISTADA · GRAN BÚHO",
+                        "SUMMIT REACHED · GRAND OWL"
+                    ),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.8.sp
@@ -603,13 +671,19 @@ private fun NextRankMotivatorCard(
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Perteneces al Top 1% mundial en higiene digital",
+                text = tr(
+                    "Perteneces al Top 1% mundial en higiene digital",
+                    "You are in the global Top 1% for digital hygiene"
+                ),
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.textPrimary
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Todas las recompensas y herramientas están activas. Mantén tu hábito de auditoría periódica y comparte tu tarjeta oficial.",
+                text = tr(
+                    "Todas las recompensas y herramientas están activas. Mantén tu hábito de auditoría periódica y comparte tu tarjeta oficial.",
+                    "All rewards and tools are active. Keep your regular audit habit and share your official card."
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )
@@ -672,7 +746,10 @@ private fun NextRankMotivatorCard(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "PRÓXIMO ASCENSO · META $targetThreshold%",
+                    text = tr(
+                        "PRÓXIMO ASCENSO · META $targetThreshold%",
+                        "NEXT RANK UP · GOAL $targetThreshold%"
+                    ),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.7.sp
@@ -680,7 +757,10 @@ private fun NextRankMotivatorCard(
                     color = colors.accent
                 )
                 Text(
-                    text = "Rumbo a ${nextRank.title} (Top $topNextPercentile% mundial)",
+                    text = tr(
+                        "Rumbo a ${nextRank.localizedTitle(lang)} (Top $topNextPercentile% mundial)",
+                        "Heading to ${nextRank.localizedTitle(lang)} (Top $topNextPercentile% worldwide)"
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary
                 )
@@ -691,9 +771,15 @@ private fun NextRankMotivatorCard(
 
         Text(
             text = if (maxPts > 0) {
-                "Te faltan solo +$missingPts pts ($missingPct% de defensa) para conquistar ${nextRank.title} y desbloquear sus ${rewardsForRank(nextRank).size} recompensas."
+                tr(
+                    "Te faltan solo +$missingPts pts ($missingPct% de defensa) para conquistar ${nextRank.localizedTitle(lang)} y desbloquear sus ${rewardsForRank(nextRank, lang).size} recompensas.",
+                    "You only need +$missingPts pts ($missingPct% defense) to achieve ${nextRank.localizedTitle(lang)} and unlock its ${rewardsForRank(nextRank, lang).size} rewards."
+                )
             } else {
-                "Completa tu auditoría en la primera pestaña para calcular los puntos hacia ${nextRank.title}."
+                tr(
+                    "Completa tu auditoría en la primera pestaña para calcular los puntos hacia ${nextRank.localizedTitle(lang)}.",
+                    "Complete your audit in the first tab to calculate points toward ${nextRank.localizedTitle(lang)}."
+                )
             },
             style = MaterialTheme.typography.bodyMedium,
             color = colors.textSecondary
@@ -718,7 +804,10 @@ private fun NextRankMotivatorCard(
             Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text = "ACCIONES DE MAYOR IMPACTO PARA SUBIR AHORA",
+                text = tr(
+                    "ACCIONES DE MAYOR IMPACTO PARA SUBIR AHORA",
+                    "HIGHEST-IMPACT ACTIONS TO LEVEL UP NOW"
+                ),
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.6.sp

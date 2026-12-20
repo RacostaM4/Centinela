@@ -55,6 +55,10 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.noctuasilens.centinela.core.i18n.AppLanguage
+import com.noctuasilens.centinela.core.i18n.LocalAppLanguage
+import com.noctuasilens.centinela.core.i18n.tr
+import com.noctuasilens.centinela.core.i18n.trSync
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
 
 private const val GITHUB_REPO_URL = "https://github.com/RacostaM4/Centinela"
@@ -82,110 +86,230 @@ private data class SecurityMyth(
     val reality: String
 )
 
-private val emergencyPlaybooks = listOf(
+private fun emergencyPlaybooks(lang: AppLanguage): List<ThreatPlaybook> = listOf(
     ThreatPlaybook(
-        title = "Regla 3-2-1 de Respaldos Cifrados",
-        summary = "Protege tus fotos, documentos y bóvedas frente a robo o daño total.",
+        title = trSync("Regla 3-2-1 de Respaldos Cifrados", "3-2-1 Encrypted Backup Rule", lang),
+        summary = trSync(
+            "Protege tus fotos, documentos y bóvedas frente a robo o daño total.",
+            "Protect your photos, documents, and vaults from theft or total loss.",
+            lang
+        ),
         tactics = listOf(
-            "3 copias de tus datos importantes: el original en uso más dos respaldos.",
-            "2 medios distintos: por ejemplo, una unidad externa cifrada en casa y una nube con cifrado de extremo a extremo.",
-            "1 copia fuera de tu ubicación física habitual, siempre cifrada antes de subirse."
+            trSync(
+                "3 copias de tus datos importantes: el original en uso más dos respaldos.",
+                "3 copies of your important data: the live original plus two backups.",
+                lang
+            ),
+            trSync(
+                "2 medios distintos: por ejemplo, una unidad externa cifrada en casa y una nube con cifrado de extremo a extremo.",
+                "2 different media types: for example, an encrypted external drive at home and an end-to-end encrypted cloud.",
+                lang
+            ),
+            trSync(
+                "1 copia fuera de tu ubicación física habitual, siempre cifrada antes de subirse.",
+                "1 copy stored off-site, always encrypted before uploading.",
+                lang
+            )
         )
     ),
     ThreatPlaybook(
-        title = "Seguridad en Viajes y Redes Públicas",
-        summary = "Prevención de Juice Jacking, redes gemelas maliciosas y robo en tránsito.",
+        title = trSync("Seguridad en Viajes y Redes Públicas", "Travel & Public Network Safety", lang),
+        summary = trSync(
+            "Prevención de Juice Jacking, redes gemelas maliciosas y robo en tránsito.",
+            "Preventing juice jacking, evil-twin Wi-Fi networks, and theft while traveling.",
+            lang
+        ),
         tactics = listOf(
-            "Evita conectar tu teléfono directamente a puertos USB públicos (aeropuertos, autobuses); usa tu propio cargador de pared o un bloqueador de datos USB.",
-            "Mantén la Depuración USB apagada y usa datos móviles o un túnel VPN confiable en lugar de redes Wi-Fi abiertas.",
-            "Antes de entrar a zonas concurridas, recuerda que puedes activar el Modo Bloqueo (Lockdown) para deshabilitar temporalmente la biometría."
+            trSync(
+                "Evita conectar tu teléfono directamente a puertos USB públicos (aeropuertos, autobuses); usa tu propio cargador de pared o un bloqueador de datos USB.",
+                "Avoid plugging directly into public USB ports (airports, buses); use your own wall charger or a USB data blocker.",
+                lang
+            ),
+            trSync(
+                "Mantén la Depuración USB apagada y usa datos móviles o un túnel VPN confiable en lugar de redes Wi-Fi abiertas.",
+                "Keep USB Debugging off and use mobile data or a trusted VPN instead of open Wi-Fi networks.",
+                lang
+            ),
+            trSync(
+                "Antes de entrar a zonas concurridas, recuerda que puedes activar el Modo Bloqueo (Lockdown) para deshabilitar temporalmente la biometría.",
+                "Before entering crowded areas, remember you can enable Lockdown Mode to temporarily disable biometrics.",
+                lang
+            )
         )
     ),
     ThreatPlaybook(
-        title = "Primeros 15 Minutos ante Robo o Extravío",
-        summary = "Protocolo de reacción rápida para blindar tus cuentas y bloquear el equipo.",
+        title = trSync("Primeros 15 Minutos ante Robo o Extravío", "First 15 Minutes After Theft or Loss", lang),
+        summary = trSync(
+            "Protocolo de reacción rápida para blindar tus cuentas y bloquear el equipo.",
+            "Rapid-response checklist to lock down your accounts and device.",
+            lang
+        ),
         tactics = listOf(
-            "Guarda desde hoy tu código IMEI marcando *#06# en un lugar seguro fuera del teléfono.",
-            "Llama de inmediato a tu operadora móvil para suspender la línea/SIM y bloquear el IMEI; así impides que reciban códigos SMS de recuperación.",
-            "Desde otro dispositivo de confianza, entra a tu cuenta principal y cierra sesiones remotas o activa el borrado remoto del equipo."
+            trSync(
+                "Guarda desde hoy tu código IMEI marcando *#06# en un lugar seguro fuera del teléfono.",
+                "Save your IMEI code today by dialing *#06# in a safe place off your phone.",
+                lang
+            ),
+            trSync(
+                "Llama de inmediato a tu operadora móvil para suspender la línea/SIM y bloquear el IMEI; así impides que reciban códigos SMS de recuperación.",
+                "Call your mobile carrier immediately to suspend your line/SIM and block the IMEI so thieves cannot receive SMS recovery codes.",
+                lang
+            ),
+            trSync(
+                "Desde otro dispositivo de confianza, entra a tu cuenta principal y cierra sesiones remotas o activa el borrado remoto del equipo.",
+                "From another trusted device, sign in to your main account to revoke active sessions or trigger a remote wipe.",
+                lang
+            )
         )
     )
 )
 
-private val recommendedTools = listOf(
+private fun recommendedTools(lang: AppLanguage): List<RecommendedTool> = listOf(
     RecommendedTool(
-        category = "NAVEGACIÓN Y BÚSQUEDA PRIVADA",
-        recommendation = "Brave / Firefox + Brave Search o DuckDuckGo",
-        whyPrivate = "Bloqueo nativo de rastreadores, huellas digitales (fingerprinting) y publicidad invasiva sin perfilar tus búsquedas.",
+        category = trSync("NAVEGACIÓN Y BÚSQUEDA PRIVADA", "PRIVATE BROWSING & SEARCH", lang),
+        recommendation = trSync(
+            "Brave / Firefox + Brave Search o DuckDuckGo",
+            "Brave / Firefox + Brave Search or DuckDuckGo",
+            lang
+        ),
+        whyPrivate = trSync(
+            "Bloqueo nativo de rastreadores, huellas digitales (fingerprinting) y publicidad invasiva sin perfilar tus búsquedas.",
+            "Built-in blocking of trackers, browser fingerprinting, and invasive ads without profiling your searches.",
+            lang
+        ),
         verifiedUrl = "https://play.google.com/store/apps/details?id=com.brave.browser"
     ),
     RecommendedTool(
-        category = "BÓVEDA DE CONTRASEÑAS",
+        category = trSync("BÓVEDA DE CONTRASEÑAS", "PASSWORD VAULT", lang),
         recommendation = "Bitwarden / KeePassDX (Local)",
-        whyPrivate = "Código abierto auditado independientemente con cifrado de conocimiento cero (Zero-Knowledge).",
+        whyPrivate = trSync(
+            "Código abierto auditado independientemente con cifrado de conocimiento cero (Zero-Knowledge).",
+            "Independently audited open-source code with zero-knowledge encryption.",
+            lang
+        ),
         verifiedUrl = "https://play.google.com/store/apps/details?id=com.x8bit.bitwarden"
     ),
     RecommendedTool(
-        category = "AUTENTICACIÓN 2FA (TOTP)",
+        category = trSync("AUTENTICACIÓN 2FA (TOTP)", "2FA AUTHENTICATION (TOTP)", lang),
         recommendation = "Aegis Authenticator / Ente Auth",
-        whyPrivate = "Bóveda cifrada con respaldos exportables bajo tu control, libre de rastreadores y código abierto.",
+        whyPrivate = trSync(
+            "Bóveda cifrada con respaldos exportables bajo tu control, libre de rastreadores y código abierto.",
+            "Encrypted vault with exportable backups under your control, tracker-free and open source.",
+            lang
+        ),
         verifiedUrl = "https://f-droid.org/packages/com.beemdevelopment.aegis/"
     ),
     RecommendedTool(
-        category = "TECLADO OFFLINE",
+        category = trSync("TECLADO OFFLINE", "OFFLINE KEYBOARD", lang),
         recommendation = "HeliBoard / FUTO Keyboard",
-        whyPrivate = "Funciona 100% sin permiso de Internet: nada de lo que escribes se envía a servidores en la nube.",
+        whyPrivate = trSync(
+            "Funciona 100% sin permiso de Internet: nada de lo que escribes se envía a servidores en la nube.",
+            "Works 100% without Internet permission: nothing you type ever leaves your device.",
+            lang
+        ),
         verifiedUrl = "https://f-droid.org/packages/helium314.keyboard/"
     ),
     RecommendedTool(
-        category = "CORREO, NUBE Y CALENDARIO E2EE",
+        category = trSync("CORREO, NUBE Y CALENDARIO E2EE", "E2EE EMAIL, CLOUD & CALENDAR", lang),
         recommendation = "Proton Suite / Tuta",
-        whyPrivate = "Cifrado de extremo a extremo en correos, archivos y eventos donde ni el proveedor puede escanear tu contenido.",
+        whyPrivate = trSync(
+            "Cifrado de extremo a extremo en correos, archivos y eventos donde ni el proveedor puede escanear tu contenido.",
+            "End-to-end encryption for emails, files, and events so not even the provider can scan your content.",
+            lang
+        ),
         verifiedUrl = "https://play.google.com/store/apps/details?id=ch.protonmail.android"
     ),
     RecommendedTool(
-        category = "MENSAJERÍA PRIVADA CIFRADA",
+        category = trSync("MENSAJERÍA PRIVADA CIFRADA", "ENCRYPTED PRIVATE MESSAGING", lang),
         recommendation = "Signal / SimpleX Chat",
-        whyPrivate = "Protocolo criptográfico abierto con metadatos mínimos: nadie puede leer tus conversaciones ni vender tu grafo social.",
+        whyPrivate = trSync(
+            "Protocolo criptográfico abierto con metadatos mínimos: nadie puede leer tus conversaciones ni vender tu grafo social.",
+            "Open cryptographic protocol with minimal metadata: nobody can read your chats or sell your social graph.",
+            lang
+        ),
         verifiedUrl = "https://play.google.com/store/apps/details?id=org.thoughtcrime.securesms"
     )
 )
 
-private val securityMyths = listOf(
+private fun securityMyths(lang: AppLanguage): List<SecurityMyth> = listOf(
     SecurityMyth(
-        myth = "“No soy famoso ni millonario, nadie querría hackearme”",
-        reality = "La mayoría de los ataques actuales son automatizados y masivos: buscan vaciar cuentas bancarias, suplantar identidad para pedir préstamos o extorsionar contactos."
+        myth = trSync(
+            "“No soy famoso ni millonario, nadie querría hackearme”",
+            "“I'm not famous or rich, nobody would target me”",
+            lang
+        ),
+        reality = trSync(
+            "La mayoría de los ataques actuales son automatizados y masivos: buscan vaciar cuentas bancarias, suplantar identidad para pedir préstamos o extorsionar contactos.",
+            "Most modern attacks are automated and indiscriminate: they look to drain bank accounts, impersonate you for loans, or extort your contacts.",
+            lang
+        )
     ),
     SecurityMyth(
-        myth = "“El modo incógnito del navegador me vuelve anónimo”",
-        reality = "Solo evita guardar el historial en tu propio teléfono. Tu operadora de Internet, la red Wi-Fi y los sitios que visitas siguen viendo tu actividad si no usas DNS cifrado o protección antirrastreo."
+        myth = trSync(
+            "“El modo incógnito del navegador me vuelve anónimo”",
+            "“Browser incognito mode makes me anonymous”",
+            lang
+        ),
+        reality = trSync(
+            "Solo evita guardar el historial en tu propio teléfono. Tu operadora de Internet, la red Wi-Fi y los sitios que visitas siguen viendo tu actividad si no usas DNS cifrado o protección antirrastreo.",
+            "It only stops your own phone from saving history. Your carrier, Wi-Fi network, and visited sites can still see your activity without encrypted DNS and anti-tracking.",
+            lang
+        )
     ),
     SecurityMyth(
-        myth = "“Recibir códigos por SMS es suficiente seguridad 2FA”",
-        reality = "Los mensajes SMS viajan sin cifrado de extremo a extremo y son vulnerables al clonado o robo de tarjeta SIM. Una app autenticadora TOTP genera los códigos dentro de tu dispositivo."
+        myth = trSync(
+            "“Recibir códigos por SMS es suficiente seguridad 2FA”",
+            "“SMS codes are enough for 2FA security”",
+            lang
+        ),
+        reality = trSync(
+            "Los mensajes SMS viajan sin cifrado de extremo a extremo y son vulnerables al clonado o robo de tarjeta SIM. Una app autenticadora TOTP genera los códigos dentro de tu dispositivo.",
+            "SMS messages are not end-to-end encrypted and are vulnerable to SIM cloning or swapping. A TOTP authenticator app generates codes locally on your device.",
+            lang
+        )
     )
 )
 
-private val glossaryTerms = listOf(
+private fun glossaryTerms(lang: AppLanguage): List<GlossaryTerm> = listOf(
     GlossaryTerm(
         term = "FBE (File-Based Encryption)",
-        definition = "Cifrado basado en archivos de Android: cada archivo se cifra con llaves distintas vinculadas a tu contraseña y chip de seguridad."
+        definition = trSync(
+            "Cifrado basado en archivos de Android: cada archivo se cifra con llaves distintas vinculadas a tu contraseña y chip de seguridad.",
+            "Android's file-based encryption: each file is encrypted with distinct keys tied to your passcode and security chip.",
+            lang
+        )
     ),
     GlossaryTerm(
         term = "DNS-over-TLS (DoT)",
-        definition = "Protocolo que cifra las consultas de nombres de dominio para que tu proveedor de red no espíe ni altere los sitios que visitas."
+        definition = trSync(
+            "Protocolo que cifra las consultas de nombres de dominio para que tu proveedor de red no espíe ni altere los sitios que visitas.",
+            "A protocol that encrypts domain name lookups so your network provider cannot snoop on or alter the sites you visit.",
+            lang
+        )
     ),
     GlossaryTerm(
-        term = "TOTP (2FA sin SMS)",
-        definition = "Códigos temporales de un solo uso generados matemáticamente en tu dispositivo cada 30 segundos sin depender de la red celular."
+        term = trSync("TOTP (2FA sin SMS)", "TOTP (SMS-free 2FA)", lang),
+        definition = trSync(
+            "Códigos temporales de un solo uso generados matemáticamente en tu dispositivo cada 30 segundos sin depender de la red celular.",
+            "Temporary one-time codes generated mathematically on your device every 30 seconds without relying on cellular service.",
+            lang
+        )
     ),
     GlossaryTerm(
-        term = "Metadatos EXIF",
-        definition = "Información invisible incrustada dentro de una fotografía (coordenadas GPS exactas, fecha, hora y modelo de teléfono)."
+        term = trSync("Metadatos EXIF", "EXIF Metadata", lang),
+        definition = trSync(
+            "Información invisible incrustada dentro de una fotografía (coordenadas GPS exactas, fecha, hora y modelo de teléfono).",
+            "Invisible information embedded inside a photo (exact GPS coordinates, date, time, and phone model).",
+            lang
+        )
     ),
     GlossaryTerm(
-        term = "Stalkerware / Abuso de Accesibilidad",
-        definition = "Software espía que abusa del permiso de Accesibilidad de Android para leer la pantalla en vivo eludiendo el cifrado de las apps."
+        term = trSync("Stalkerware / Abuso de Accesibilidad", "Stalkerware / Accessibility Abuse", lang),
+        definition = trSync(
+            "Software espía que abusa del permiso de Accesibilidad de Android para leer la pantalla en vivo eludiendo el cifrado de las apps.",
+            "Spyware that abuses Android's Accessibility permission to read your screen live, bypassing app encryption.",
+            lang
+        )
     )
 )
 
@@ -194,6 +318,7 @@ fun GuideScreen(
     modifier: Modifier = Modifier
 ) {
     val colors = CentinelaThemeTokens.colors
+    val lang = LocalAppLanguage.current
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val versionName = remember(context) {
@@ -211,13 +336,19 @@ fun GuideScreen(
     var selectedSeverity by remember { mutableStateOf<ThreatSeverity?>(null) }
     var activeVideoThreat by remember { mutableStateOf<ThreatGuideItem?>(null) }
 
-    val filteredThreats = remember(selectedSeverity) {
+    val allThreats = remember(lang) { ThreatGuideCatalog.threatsFor(lang) }
+    val filteredThreats = remember(selectedSeverity, lang) {
+        val all = ThreatGuideCatalog.threatsFor(lang)
         if (selectedSeverity == null) {
-            ThreatGuideCatalog.threats
+            all
         } else {
-            ThreatGuideCatalog.threats.filter { it.severity == selectedSeverity }
+            all.filter { it.severity == selectedSeverity }
         }
     }
+    val playbooks = remember(lang) { emergencyPlaybooks(lang) }
+    val tools = remember(lang) { recommendedTools(lang) }
+    val myths = remember(lang) { securityMyths(lang) }
+    val glossary = remember(lang) { glossaryTerms(lang) }
 
     LazyColumn(
         modifier = modifier
@@ -228,13 +359,16 @@ fun GuideScreen(
     ) {
         item {
             Text(
-                text = "Sabiduría Digital",
+                text = tr("Sabiduría Digital", "Digital Wisdom"),
                 style = MaterialTheme.typography.headlineMedium,
                 color = colors.textPrimary
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "13 videoguías offline contra amenazas reales, protocolos de emergencia y glosario de ciberseguridad.",
+                text = tr(
+                    "13 videoguías offline contra amenazas reales, protocolos de emergencia y glosario de ciberseguridad.",
+                    "13 offline video guides on real-world threats, emergency playbooks, and a cybersecurity glossary."
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )
@@ -244,27 +378,30 @@ fun GuideScreen(
         item {
             GuideSectionHeader(
                 icon = Icons.Outlined.Shield,
-                title = "Guía de Amenazas Reales",
-                subtitle = "13 videoguías narradas 100% offline con ejemplos claros, riesgos y protección."
+                title = tr("Guía de Amenazas Reales", "Real-World Threat Guide"),
+                subtitle = tr(
+                    "13 videoguías narradas 100% offline con ejemplos claros, riesgos y protección.",
+                    "13 narrated offline video guides with clear examples, risks, and protection steps."
+                )
             )
         }
 
         item {
-            val allCount = ThreatGuideCatalog.threats.size
-            val critCount = ThreatGuideCatalog.threats.count { it.severity == ThreatSeverity.CRITICA }
-            val highCount = ThreatGuideCatalog.threats.count { it.severity == ThreatSeverity.ALTA }
-            val medCount = ThreatGuideCatalog.threats.count { it.severity == ThreatSeverity.MEDIA }
+            val allCount = allThreats.size
+            val critCount = allThreats.count { it.severity == ThreatSeverity.CRITICA }
+            val highCount = allThreats.count { it.severity == ThreatSeverity.ALTA }
+            val medCount = allThreats.count { it.severity == ThreatSeverity.MEDIA }
             val filterOptions = listOf(
-                null to "Todas ($allCount)",
-                ThreatSeverity.CRITICA to "Crítico ($critCount)",
-                ThreatSeverity.ALTA to "Alto ($highCount)",
-                ThreatSeverity.MEDIA to "Medio ($medCount)"
+                null to "${tr("Todas", "All")} ($allCount)",
+                ThreatSeverity.CRITICA to "${ThreatSeverity.CRITICA.localizedLabel(lang)} ($critCount)",
+                ThreatSeverity.ALTA to "${ThreatSeverity.ALTA.localizedLabel(lang)} ($highCount)",
+                ThreatSeverity.MEDIA to "${ThreatSeverity.MEDIA.localizedLabel(lang)} ($medCount)"
             )
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                items(filterOptions, key = { it.second }) { (severity, label) ->
+                items(filterOptions, key = { it.first?.name ?: "ALL" }) { (severity, label) ->
                     val isSelected = selectedSeverity == severity
                     Box(
                         modifier = Modifier
@@ -302,12 +439,15 @@ fun GuideScreen(
             Spacer(modifier = Modifier.height(6.dp))
             GuideSectionHeader(
                 icon = Icons.Outlined.Book,
-                title = "Protocolos de Emergencia",
-                subtitle = "Guías rápidas ante robo, viajes y respaldos cifrados."
+                title = tr("Protocolos de Emergencia", "Emergency Playbooks"),
+                subtitle = tr(
+                    "Guías rápidas ante robo, viajes y respaldos cifrados.",
+                    "Quick guides for theft, travel, and encrypted backups."
+                )
             )
         }
 
-        items(emergencyPlaybooks, key = { it.title }) { playbook ->
+        items(playbooks, key = { it.title }) { playbook ->
             ExpandablePlaybookCard(playbook = playbook)
         }
 
@@ -316,12 +456,15 @@ fun GuideScreen(
             Spacer(modifier = Modifier.height(6.dp))
             GuideSectionHeader(
                 icon = Icons.Outlined.Verified,
-                title = "Alternativas Privadas Recomendadas",
-                subtitle = "Selección auditada actual (camino al futuro ecosistema propio de Noctua Security)."
+                title = tr("Alternativas Privadas Recomendadas", "Recommended Private Alternatives"),
+                subtitle = tr(
+                    "Selección auditada actual (camino al futuro ecosistema propio de Noctua Security).",
+                    "Curated audited picks on the road to the Noctua Security ecosystem."
+                )
             )
         }
 
-        items(recommendedTools, key = { it.category }) { tool ->
+        items(tools, key = { it.verifiedUrl }) { tool ->
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -368,7 +511,7 @@ fun GuideScreen(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Ver fuente oficial ($storeTarget)",
+                        text = tr("Ver fuente oficial ($storeTarget)", "Official source ($storeTarget)"),
                         style = MaterialTheme.typography.labelMedium
                     )
                 }
@@ -380,8 +523,11 @@ fun GuideScreen(
             Spacer(modifier = Modifier.height(6.dp))
             GuideSectionHeader(
                 icon = Icons.Outlined.Lightbulb,
-                title = "Mitos vs. Realidad",
-                subtitle = "Errores comunes que dejan expuestos a la mayoría de usuarios."
+                title = tr("Mitos vs. Realidad", "Myths vs. Reality"),
+                subtitle = tr(
+                    "Errores comunes que dejan expuestos a la mayoría de usuarios.",
+                    "Common misconceptions that leave most users exposed."
+                )
             )
         }
 
@@ -395,20 +541,20 @@ fun GuideScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                securityMyths.forEachIndexed { index, item ->
+                myths.forEachIndexed { index, item ->
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = "MITO: ${item.myth}",
+                            text = "${tr("MITO", "MYTH")}: ${item.myth}",
                             style = MaterialTheme.typography.titleMedium,
                             color = colors.securityAmber
                         )
                         Text(
-                            text = "REALIDAD: ${item.reality}",
+                            text = "${tr("REALIDAD", "REALITY")}: ${item.reality}",
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.textPrimary
                         )
                     }
-                    if (index < securityMyths.lastIndex) {
+                    if (index < myths.lastIndex) {
                         HorizontalDivider(color = colors.surfaceBorder)
                     }
                 }
@@ -420,8 +566,11 @@ fun GuideScreen(
             Spacer(modifier = Modifier.height(6.dp))
             GuideSectionHeader(
                 icon = Icons.Outlined.MenuBook,
-                title = "Glosario Esencial",
-                subtitle = "Conceptos técnicos explicados de forma directa."
+                title = tr("Glosario Esencial", "Essential Glossary"),
+                subtitle = tr(
+                    "Conceptos técnicos explicados de forma directa.",
+                    "Technical concepts explained in plain language."
+                )
             )
         }
 
@@ -435,7 +584,7 @@ fun GuideScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                glossaryTerms.forEachIndexed { index, item ->
+                glossary.forEachIndexed { index, item ->
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             text = item.term,
@@ -448,7 +597,7 @@ fun GuideScreen(
                             color = colors.textSecondary
                         )
                     }
-                    if (index < glossaryTerms.lastIndex) {
+                    if (index < glossary.lastIndex) {
                         HorizontalDivider(color = colors.surfaceBorder)
                     }
                 }
@@ -460,8 +609,11 @@ fun GuideScreen(
             Spacer(modifier = Modifier.height(6.dp))
             GuideSectionHeader(
                 icon = Icons.Outlined.GppGood,
-                title = "Filosofía On-Device",
-                subtitle = "Compromiso verificable de Noctua Security."
+                title = tr("Filosofía On-Device", "On-Device Philosophy"),
+                subtitle = tr(
+                    "Compromiso verificable de Noctua Security.",
+                    "Noctua Security's verifiable commitment."
+                )
             )
         }
 
@@ -481,25 +633,34 @@ fun GuideScreen(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "La sabiduría es tu mejor defensa",
+                    text = tr("La sabiduría es tu mejor defensa", "Wisdom is your best defense"),
                     style = MaterialTheme.typography.titleLarge,
                     color = colors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "100% On-Device: sin permiso de Internet, sin cuentas, sin telemetría ni servidores externos. Toda auditoría ocurre localmente en tu teléfono.",
+                    text = tr(
+                        "100% On-Device: sin permiso de Internet, sin cuentas, sin telemetría ni servidores externos. Toda auditoría ocurre localmente en tu teléfono.",
+                        "100% On-Device: no Internet permission, no accounts, no telemetry, and no external servers. Every audit runs locally on your phone."
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textSecondary
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Desarrollado por René Omar Acosta · Noctua Security",
+                    text = tr(
+                        "Desarrollado por René Omar Acosta · Noctua Security",
+                        "Developed by René Omar Acosta · Noctua Security"
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "Versión $versionName · Código abierto bajo licencia MIT.",
+                    text = tr(
+                        "Versión $versionName · Código abierto bajo licencia MIT.",
+                        "Version $versionName · Open source under MIT license."
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textMuted
                 )
@@ -522,7 +683,7 @@ fun GuideScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Más información en GitHub",
+                        text = tr("Más información en GitHub", "More info on GitHub"),
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
@@ -544,6 +705,7 @@ private fun ThreatVideoGuideCard(
     onPlayVideo: () -> Unit
 ) {
     val colors = CentinelaThemeTokens.colors
+    val lang = LocalAppLanguage.current
     val severityColor = when (threat.severity) {
         ThreatSeverity.CRITICA -> colors.securityRed
         ThreatSeverity.ALTA -> colors.securityAmber
@@ -588,7 +750,7 @@ private fun ThreatVideoGuideCard(
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Text(
-                            text = threat.severity.label.uppercase(),
+                            text = threat.severity.localizedLabel(lang).uppercase(),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 10.sp
@@ -618,7 +780,7 @@ private fun ThreatVideoGuideCard(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Videoguía narrada · 100% offline",
+                text = tr("Videoguía narrada · 100% offline", "Narrated video guide · 100% offline"),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.textMuted
             )
@@ -638,7 +800,7 @@ private fun ThreatVideoGuideCard(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "Ver video",
+                    text = tr("Ver video", "Watch video"),
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
                 )
             }

@@ -10,6 +10,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import com.noctuasilens.centinela.core.i18n.AppLanguage
+import com.noctuasilens.centinela.core.i18n.AppLocale
+import com.noctuasilens.centinela.core.i18n.trSync
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -20,12 +23,20 @@ data class ExifInspection(
     val software: String?
 ) {
     val foundItems: List<String>
-        get() = buildList {
-            if (hasGps) add("Coordenadas GPS exactas")
-            if (!deviceModel.isNullOrBlank()) add("Dispositivo: $deviceModel")
-            if (!dateTaken.isNullOrBlank()) add("Fecha y hora: $dateTaken")
-            if (!software.isNullOrBlank()) add("Software: $software")
+        get() = localizedFoundItems(AppLocale.current)
+
+    fun localizedFoundItems(lang: AppLanguage = AppLocale.current): List<String> = buildList {
+        if (hasGps) add(trSync("Coordenadas GPS exactas", "Exact GPS coordinates", lang))
+        if (!deviceModel.isNullOrBlank()) {
+            add(trSync("Dispositivo: $deviceModel", "Device: $deviceModel", lang))
         }
+        if (!dateTaken.isNullOrBlank()) {
+            add(trSync("Fecha y hora: $dateTaken", "Date & time: $dateTaken", lang))
+        }
+        if (!software.isNullOrBlank()) {
+            add(trSync("Software: $software", "Software: $software", lang))
+        }
+    }
 }
 
 object ExifCleaner {
@@ -55,7 +66,12 @@ object ExifCleaner {
                         dateTaken = dateTaken?.trim()?.ifBlank { null },
                         software = software
                     )
-                } ?: error("No se pudo abrir la imagen seleccionada")
+                } ?: error(
+                    trSync(
+                        "No se pudo abrir la imagen seleccionada",
+                        "Could not open the selected image"
+                    )
+                )
             }
         }
 
@@ -76,7 +92,12 @@ object ExifCleaner {
 
                 val decoded = resolver.openInputStream(uri)?.use { stream ->
                     BitmapFactory.decodeStream(stream)
-                } ?: error("No se pudo decodificar la imagen")
+                } ?: error(
+                    trSync(
+                        "No se pudo decodificar la imagen",
+                        "Could not decode the image"
+                    )
+                )
 
                 val cleanBitmap = applyOrientation(decoded, orientation)
                 if (cleanBitmap !== decoded) {
@@ -97,11 +118,21 @@ object ExifCleaner {
                 }
 
                 val outUri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-                    ?: error("No se pudo crear la imagen limpia en la galería")
+                    ?: error(
+                        trSync(
+                            "No se pudo crear la imagen limpia en la galería",
+                            "Could not create the clean image in the gallery"
+                        )
+                    )
 
                 resolver.openOutputStream(outUri)?.use { out ->
                     cleanBitmap.compress(Bitmap.CompressFormat.JPEG, 95, out)
-                } ?: error("No se pudo guardar la imagen limpia")
+                } ?: error(
+                    trSync(
+                        "No se pudo guardar la imagen limpia",
+                        "Could not save the clean image"
+                    )
+                )
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     values.clear()

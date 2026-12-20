@@ -1,6 +1,9 @@
 package com.noctuasilens.centinela.data.preferences
 
 import android.content.Context
+import com.noctuasilens.centinela.core.i18n.AppLanguage
+import com.noctuasilens.centinela.core.i18n.AppLocale
+import com.noctuasilens.centinela.core.i18n.trSync
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,13 +22,24 @@ enum class ThemeMode(
 
     val isProTheme: Boolean
         get() = requiredRankLevel > 0
+
+    fun localizedLabel(lang: AppLanguage = AppLocale.current): String = when (this) {
+        SYSTEM -> trSync("Sistema", "System", lang)
+        DARK -> trSync("Oscuro", "Dark", lang)
+        LIGHT -> trSync("Claro", "Light", lang)
+        AMOLED -> trSync("AMOLED Índigo", "AMOLED Indigo", lang)
+        TERMINAL -> trSync("Terminal Fósforo", "Phosphor Terminal", lang)
+        NOCTUA_GOLD -> trSync("Noctua Gold", "Noctua Gold", lang)
+        PLATINUM -> trSync("Platino Élite", "Elite Platinum", lang)
+    }
 }
 
 data class UserSettings(
     val themeMode: ThemeMode = ThemeMode.DARK,
     val autoAuditOnResume: Boolean = true,
     val showSplashOnLaunch: Boolean = true,
-    val hasCompletedOnboarding: Boolean = false
+    val hasCompletedOnboarding: Boolean = false,
+    val language: AppLanguage = AppLanguage.systemDefault()
 )
 
 data class UserProgress(
@@ -48,11 +62,15 @@ class AppPreferences(context: Context) {
     private fun readSettings(): UserSettings {
         val themeName = prefs.getString(KEY_THEME_MODE, ThemeMode.DARK.name)
         val themeMode = ThemeMode.entries.find { it.name == themeName } ?: ThemeMode.DARK
+        val language = AppLanguage.fromCode(prefs.getString(KEY_LANGUAGE, null))
+            ?: AppLanguage.systemDefault()
+        AppLocale.current = language
         return UserSettings(
             themeMode = themeMode,
             autoAuditOnResume = prefs.getBoolean(KEY_AUTO_AUDIT_ON_RESUME, true),
             showSplashOnLaunch = prefs.getBoolean(KEY_SHOW_SPLASH, true),
-            hasCompletedOnboarding = prefs.getBoolean(KEY_ONBOARDING_DONE, false)
+            hasCompletedOnboarding = prefs.getBoolean(KEY_ONBOARDING_DONE, false),
+            language = language
         )
     }
 
@@ -79,6 +97,12 @@ class AppPreferences(context: Context) {
     fun setShowSplashOnLaunch(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_SHOW_SPLASH, enabled).apply()
         _settings.value = _settings.value.copy(showSplashOnLaunch = enabled)
+    }
+
+    fun setLanguage(language: AppLanguage) {
+        AppLocale.current = language
+        prefs.edit().putString(KEY_LANGUAGE, language.code).apply()
+        _settings.value = _settings.value.copy(language = language)
     }
 
     fun completeOnboarding() {
@@ -120,7 +144,10 @@ class AppPreferences(context: Context) {
             .remove(KEY_AUTO_AUDIT_ON_RESUME)
             .remove(KEY_SHOW_SPLASH)
             .apply()
-        _settings.value = UserSettings(hasCompletedOnboarding = _settings.value.hasCompletedOnboarding)
+        _settings.value = UserSettings(
+            hasCompletedOnboarding = _settings.value.hasCompletedOnboarding,
+            language = _settings.value.language
+        )
     }
 
     private companion object {
@@ -129,6 +156,7 @@ class AppPreferences(context: Context) {
         const val KEY_AUTO_AUDIT_ON_RESUME = "auto_audit_on_resume"
         const val KEY_SHOW_SPLASH = "show_splash"
         const val KEY_ONBOARDING_DONE = "onboarding_done"
+        const val KEY_LANGUAGE = "app_language"
         const val KEY_HIGHEST_COMPLETED_RANK = "highest_completed_rank_v2"
         const val KEY_BEST_SCORE = "best_security_score"
         const val KEY_LAST_AUDIT = "last_audit_timestamp"

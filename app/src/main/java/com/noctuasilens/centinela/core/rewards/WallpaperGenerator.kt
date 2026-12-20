@@ -16,6 +16,8 @@ import android.provider.MediaStore
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.noctuasilens.centinela.R
+import com.noctuasilens.centinela.core.i18n.AppLocale
+import com.noctuasilens.centinela.core.i18n.trSync
 import com.noctuasilens.centinela.domain.model.GlobalStanding
 import com.noctuasilens.centinela.domain.model.UserRank
 import kotlinx.coroutines.Dispatchers
@@ -28,8 +30,10 @@ object WallpaperGenerator {
     suspend fun saveRankWallpaper(context: Context, rank: UserRank): Result<String> =
         withContext(Dispatchers.IO) {
             runCatching {
+                val lang = AppLocale.current
+                val rankTitle = rank.localizedTitle(lang)
                 val bitmap = renderWallpaperBitmap(rank)
-                val fileName = "Centinela_${rank.title}_AMOLED.png"
+                val fileName = "Centinela_${rankTitle}_AMOLED.png"
                 saveBitmapToGallery(context, bitmap, fileName)
                 bitmap.recycle()
                 fileName
@@ -42,8 +46,14 @@ object WallpaperGenerator {
         standing: GlobalStanding
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
+            val lang = AppLocale.current
+            val rankTitle = rank.localizedTitle(lang)
             val bitmap = renderRankCardBitmap(context, rank, standing)
-            val fileName = "Centinela_Tarjeta_${rank.title}.png"
+            val fileName = trSync(
+                "Centinela_Tarjeta_$rankTitle.png",
+                "Centinela_Card_$rankTitle.png",
+                lang
+            )
             saveBitmapToGallery(context, bitmap, fileName)
             bitmap.recycle()
             fileName
@@ -70,18 +80,29 @@ object WallpaperGenerator {
                 imageFile
             )
 
+            val lang = AppLocale.current
+            val rankTitle = rank.localizedTitle(lang)
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "image/png"
                 putExtra(Intent.EXTRA_STREAM, uri)
                 putExtra(
                     Intent.EXTRA_TEXT,
-                    "Rango ${rank.title} en Centinela · Top ${standing.topPercent}% mundial (por encima del ${standing.aheadOfPercent}% en higiene digital). By Noctua Security."
+                    trSync(
+                        "Rango $rankTitle en Centinela · Top ${standing.topPercent}% mundial (por encima del ${standing.aheadOfPercent}% en higiene digital). By Noctua Security.",
+                        "$rankTitle Rank in Centinela · Top ${standing.topPercent}% worldwide (ahead of ${standing.aheadOfPercent}% in digital hygiene). By Noctua Security.",
+                        lang
+                    )
                 )
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
 
             withContext(Dispatchers.Main) {
-                context.startActivity(Intent.createChooser(shareIntent, "Compartir tarjeta de rango"))
+                context.startActivity(
+                    Intent.createChooser(
+                        shareIntent,
+                        trSync("Compartir tarjeta de rango", "Share rank card", lang)
+                    )
+                )
             }
         }
     }
@@ -103,11 +124,21 @@ object WallpaperGenerator {
         val uri = resolver.insert(
             MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
             contentValues
-        ) ?: error("No se pudo crear el archivo en la galería")
+        ) ?: error(
+            trSync(
+                "No se pudo crear el archivo en la galería",
+                "Could not create file in gallery"
+            )
+        )
 
         resolver.openOutputStream(uri)?.use { out ->
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-        } ?: error("No se pudo escribir la imagen")
+        } ?: error(
+            trSync(
+                "No se pudo escribir la imagen",
+                "Could not write image"
+            )
+        )
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             contentValues.clear()
@@ -182,7 +213,14 @@ object WallpaperGenerator {
         )
 
         // Debajo del emblema: Rango y posición mundial
-        val badgeText = "TOP ${standing.topPercent}% MUNDIAL"
+        val lang = AppLocale.current
+        val rankTitle = rank.localizedTitle(lang)
+        val rankSubtitle = rank.localizedSubtitle(lang)
+        val badgeText = trSync(
+            "TOP ${standing.topPercent}% MUNDIAL",
+            "TOP ${standing.topPercent}% WORLDWIDE",
+            lang
+        )
         val badgeTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = accent
             textSize = 30f
@@ -206,7 +244,12 @@ object WallpaperGenerator {
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("Rango ${rank.title}", cx, badgeTop + 132f, rankTitlePaint)
+        canvas.drawText(
+            trSync("Rango $rankTitle", "$rankTitle Rank", lang),
+            cx,
+            badgeTop + 132f,
+            rankTitlePaint
+        )
 
         val standingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#CBD5E1")
@@ -215,7 +258,11 @@ object WallpaperGenerator {
             textAlign = Paint.Align.CENTER
         }
         canvas.drawText(
-            "Por encima del ${standing.aheadOfPercent}% en higiene digital",
+            trSync(
+                "Por encima del ${standing.aheadOfPercent}% en higiene digital",
+                "Ahead of ${standing.aheadOfPercent}% in digital hygiene",
+                lang
+            ),
             cx,
             badgeTop + 190f,
             standingPaint
@@ -228,7 +275,11 @@ object WallpaperGenerator {
             textAlign = Paint.Align.CENTER
         }
         canvas.drawText(
-            "Nivel ${rank.levelNumber} · ${rank.subtitle}",
+            trSync(
+                "Nivel ${rank.levelNumber} · $rankSubtitle",
+                "Level ${rank.levelNumber} · $rankSubtitle",
+                lang
+            ),
             cx,
             badgeTop + 242f,
             subtitlePaint
@@ -324,9 +375,25 @@ object WallpaperGenerator {
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
         }
 
+        val lang = AppLocale.current
+        val rankTitleUpper = rank.localizedTitle(lang).uppercase()
         canvas.drawText("CENTINELA", cx, cy + 295f, titlePaint)
-        canvas.drawText("RANGO ${rank.title.uppercase()}", cx, cy + 355f, subtitlePaint)
-        canvas.drawText("La sabiduría es tu mejor defensa", cx, cy + 425f, mottoPaint)
+        canvas.drawText(
+            trSync("RANGO $rankTitleUpper", "$rankTitleUpper RANK", lang),
+            cx,
+            cy + 355f,
+            subtitlePaint
+        )
+        canvas.drawText(
+            trSync(
+                "La sabiduría es tu mejor defensa",
+                "Wisdom is your best defense",
+                lang
+            ),
+            cx,
+            cy + 425f,
+            mottoPaint
+        )
         canvas.drawText("BY NOCTUA SECURITY", cx, height - 150f, brandPaint)
 
         return bitmap

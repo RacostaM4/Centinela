@@ -38,6 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.noctuasilens.centinela.core.i18n.AppLanguage
+import com.noctuasilens.centinela.core.i18n.tr
 import com.noctuasilens.centinela.core.security.AuditEngine
 import com.noctuasilens.centinela.data.preferences.ThemeMode
 import com.noctuasilens.centinela.data.preferences.UserProgress
@@ -52,12 +54,13 @@ import com.noctuasilens.centinela.ui.settings.SettingsScreen
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
 
 private enum class CentinelaTab(
-    val label: String,
+    val labelEs: String,
+    val labelEn: String,
     val icon: ImageVector
 ) {
-    AUDIT("Auditoría", Icons.Outlined.Shield),
-    RANKS("Rangos", Icons.Outlined.MilitaryTech),
-    GUIDE("Sabiduría", Icons.Outlined.MenuBook)
+    AUDIT("Auditoría", "Audit", Icons.Outlined.Shield),
+    RANKS("Rangos", "Ranks", Icons.Outlined.MilitaryTech),
+    GUIDE("Sabiduría", "Wisdom", Icons.Outlined.MenuBook)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -67,6 +70,7 @@ fun CentinelaShell(
     settings: UserSettings,
     progress: UserProgress,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onLanguageChange: (AppLanguage) -> Unit,
     onAutoAuditChange: (Boolean) -> Unit,
     onShowSplashChange: (Boolean) -> Unit,
     onResetDefaults: () -> Unit,
@@ -97,7 +101,7 @@ fun CentinelaShell(
                             IconButton(onClick = { showSettings = false }) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                                    contentDescription = "Volver",
+                                    contentDescription = tr("Volver", "Back"),
                                     tint = colors.textPrimary
                                 )
                             }
@@ -106,7 +110,7 @@ fun CentinelaShell(
                     title = {
                         if (showSettings) {
                             Text(
-                                text = "Configuración",
+                                text = tr("Configuración", "Settings"),
                                 style = MaterialTheme.typography.titleLarge,
                                 color = colors.textPrimary
                             )
@@ -126,7 +130,7 @@ fun CentinelaShell(
                                         color = colors.textPrimary
                                     )
                                     Text(
-                                        text = "Auditoría local · On-device",
+                                        text = tr("Auditoría local · On-device", "Local audit · On-device"),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = colors.textMuted
                                     )
@@ -140,7 +144,7 @@ fun CentinelaShell(
                                 IconButton(onClick = { dashboardViewModel.runAudit() }) {
                                     Icon(
                                         imageVector = Icons.Outlined.Refresh,
-                                        contentDescription = "Volver a auditar",
+                                        contentDescription = tr("Volver a auditar", "Re-run audit"),
                                         tint = colors.accent
                                     )
                                 }
@@ -148,7 +152,7 @@ fun CentinelaShell(
                             IconButton(onClick = { showSettings = true }) {
                                 Icon(
                                     imageVector = Icons.Outlined.Settings,
-                                    contentDescription = "Configuración",
+                                    contentDescription = tr("Configuración", "Settings"),
                                     tint = colors.textSecondary
                                 )
                             }
@@ -171,19 +175,20 @@ fun CentinelaShell(
                     ) {
                         CentinelaTab.entries.forEach { tab ->
                             val isSelected = selectedTab == tab
+                            val tabLabel = tr(tab.labelEs, tab.labelEn)
                             NavigationBarItem(
                                 selected = isSelected,
                                 onClick = { selectedTab = tab },
                                 icon = {
                                     Icon(
                                         imageVector = tab.icon,
-                                        contentDescription = tab.label,
+                                        contentDescription = tabLabel,
                                         modifier = Modifier.size(22.dp)
                                     )
                                 },
                                 label = {
                                     Text(
-                                        text = tab.label,
+                                        text = tabLabel,
                                         style = MaterialTheme.typography.labelSmall
                                     )
                                 },
@@ -211,6 +216,7 @@ fun CentinelaShell(
                     settings = settings,
                     unlockedRankLevel = effectiveCompletedLevel,
                     onThemeModeChange = onThemeModeChange,
+                    onLanguageChange = onLanguageChange,
                     onAutoAuditChange = onAutoAuditChange,
                     onShowSplashChange = onShowSplashChange,
                     onResetDefaults = onResetDefaults

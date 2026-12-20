@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Centinela</string>
+    <string name="app_tagline">Wisdom is your best defense</string>
+    <string name="security_audit_title">Security Audit</string>
+    <string name="action_recheck">Re-run audit</string>
+    <string name="action_fix">Fix</string>
+</resources>

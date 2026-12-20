@@ -4,6 +4,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,40 +41,57 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.noctuasilens.centinela.core.i18n.AppLanguage
+import com.noctuasilens.centinela.core.i18n.LocalAppLanguage
+import com.noctuasilens.centinela.core.i18n.tr
 import com.noctuasilens.centinela.domain.model.UserRank
 import com.noctuasilens.centinela.ui.ranks.components.RankEmblem
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
 
 private data class OnboardingPage(
-    val kicker: String,
-    val title: String,
-    val body: String
+    val kickerEs: String,
+    val kickerEn: String,
+    val titleEs: String,
+    val titleEn: String,
+    val bodyEs: String,
+    val bodyEn: String
 )
 
 private val onboardingPages = listOf(
     OnboardingPage(
-        kicker = "VERIFICACIÓN REAL",
-        title = "Auditoría nativa de tu Android",
-        body = "Centinela no confía en listas manuales. Inspecciona directamente la configuración real de tu sistema operativo y te explica paso a paso cómo fortalecer cada punto."
+        kickerEs = "VERIFICACIÓN REAL",
+        kickerEn = "REAL VERIFICATION",
+        titleEs = "Auditoría nativa de tu Android",
+        titleEn = "Native audit of your Android",
+        bodyEs = "Centinela no confía en listas manuales. Inspecciona directamente la configuración real de tu sistema operativo y te explica paso a paso cómo fortalecer cada punto.",
+        bodyEn = "Centinela doesn't rely on manual checklists. It inspects your operating system's real configuration directly and walks you step by step through strengthening each point."
     ),
     OnboardingPage(
-        kicker = "100% ON-DEVICE",
-        title = "Sin Internet, sin cuentas, sin telemetría",
-        body = "Esta aplicación no solicita permiso de red ni se conecta a servidores externos. Todo diagnóstico, récord y herramienta del Arsenal ocurre exclusivamente dentro de tu teléfono."
+        kickerEs = "100% ON-DEVICE",
+        kickerEn = "100% ON-DEVICE",
+        titleEs = "Sin Internet, sin cuentas, sin telemetría",
+        titleEn = "No Internet, no accounts, no telemetry",
+        bodyEs = "Esta aplicación no solicita permiso de red ni se conecta a servidores externos. Todo diagnóstico, récord y herramienta del Arsenal ocurre exclusivamente dentro de tu teléfono.",
+        bodyEn = "This app requests no network permissions and never connects to external servers. Every audit, score, and Arsenal tool runs exclusively inside your phone."
     ),
     OnboardingPage(
-        kicker = "PROGRESIÓN Y ARSENAL",
-        title = "Evoluciona de Polluelo a Gran Búho",
-        body = "Supera verificaciones reales para subir de rango, medir tu posición mundial en higiene digital y desbloquear temas Pro, tarjetas compartibles y herramientas de privacidad offline."
+        kickerEs = "PROGRESIÓN Y ARSENAL",
+        kickerEn = "PROGRESSION & ARSENAL",
+        titleEs = "Evoluciona de Polluelo a Gran Búho",
+        titleEn = "Rise from Owlet to Grand Owl",
+        bodyEs = "Supera verificaciones reales para subir de rango, medir tu posición mundial en higiene digital y desbloquear temas Pro, tarjetas compartibles y herramientas de privacidad offline.",
+        bodyEn = "Complete real checks to rank up, see your global digital hygiene standing, and unlock Pro themes, shareable cards, and offline privacy tools."
     )
 )
 
 @Composable
 fun OnboardingScreen(
     onFinish: () -> Unit,
+    onLanguageChange: (AppLanguage) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = CentinelaThemeTokens.colors
+    val currentLang = LocalAppLanguage.current
     var pageIndex by remember { mutableIntStateOf(0) }
     val isLastPage = pageIndex == onboardingPages.lastIndex
 
@@ -100,12 +118,43 @@ fun OnboardingScreen(
                 color = colors.accent
             )
 
-            TextButton(onClick = onFinish) {
-                Text(
-                    text = "Omitir",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = colors.textMuted
-                )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(colors.surfaceCard)
+                        .border(1.dp, colors.surfaceBorder, RoundedCornerShape(8.dp))
+                        .padding(2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    AppLanguage.entries.forEach { option ->
+                        val selected = currentLang == option
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(if (selected) colors.accentSurface else colors.surfaceCard)
+                                .clickable { onLanguageChange(option) }
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                        ) {
+                            Text(
+                                text = option.code.uppercase(),
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = if (selected) colors.accent else colors.textMuted
+                            )
+                        }
+                    }
+                }
+
+                TextButton(onClick = onFinish) {
+                    Text(
+                        text = tr("Omitir", "Skip"),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.textMuted
+                    )
+                }
             }
         }
 
@@ -133,7 +182,7 @@ fun OnboardingScreen(
                 Spacer(modifier = Modifier.height(28.dp))
 
                 Text(
-                    text = page.kicker,
+                    text = tr(page.kickerEs, page.kickerEn),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp
@@ -144,7 +193,7 @@ fun OnboardingScreen(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
-                    text = page.title,
+                    text = tr(page.titleEs, page.titleEn),
                     style = MaterialTheme.typography.headlineLarge,
                     color = colors.textPrimary,
                     textAlign = TextAlign.Center
@@ -153,7 +202,7 @@ fun OnboardingScreen(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
-                    text = page.body,
+                    text = tr(page.bodyEs, page.bodyEn),
                     style = MaterialTheme.typography.bodyLarge,
                     color = colors.textSecondary,
                     textAlign = TextAlign.Center,
@@ -201,7 +250,7 @@ fun OnboardingScreen(
             )
         ) {
             Text(
-                text = if (isLastPage) "Comenzar auditoría" else "Siguiente",
+                text = if (isLastPage) tr("Comenzar auditoría", "Start audit") else tr("Siguiente", "Next"),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
             )
         }

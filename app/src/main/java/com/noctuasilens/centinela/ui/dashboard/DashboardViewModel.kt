@@ -8,6 +8,7 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.noctuasilens.centinela.core.i18n.trSync
 import com.noctuasilens.centinela.core.security.AuditEngine
 import com.noctuasilens.centinela.data.preferences.AppPreferences
 import com.noctuasilens.centinela.domain.model.AuditReport
@@ -60,7 +61,10 @@ class DashboardViewModel(
             } catch (e: Exception) {
                 if (_uiState.value !is DashboardUiState.Success) {
                     _uiState.value = DashboardUiState.Error(
-                        e.localizedMessage ?: "Error inesperado durante la auditoría"
+                        e.localizedMessage ?: trSync(
+                            "Error inesperado durante la auditoría",
+                            "Unexpected error during audit"
+                        )
                     )
                 }
             }
@@ -92,7 +96,10 @@ class DashboardViewModel(
 
         Toast.makeText(
             context,
-            "No se pudo abrir la pantalla de ajustes solicitada.",
+            trSync(
+                "No se pudo abrir la pantalla de ajustes solicitada.",
+                "Could not open the requested settings screen."
+            ),
             Toast.LENGTH_SHORT
         ).show()
     }

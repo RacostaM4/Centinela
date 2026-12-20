@@ -7,6 +7,7 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
+import com.noctuasilens.centinela.core.i18n.trSync
 import com.noctuasilens.centinela.core.security.SecurityAuditor
 import com.noctuasilens.centinela.domain.model.CheckCategory
 import com.noctuasilens.centinela.domain.model.CheckEducation
@@ -32,18 +33,37 @@ class UnknownSourcesAuditor : SecurityAuditor {
         "com.sec.android.app.samsungapps" // Galaxy Store
     )
 
-    private val education = CheckEducation(
-        whyItMatters = "La vía más común de infección por troyanos bancarios y spyware en Android es la instalación de archivos APK descargados desde navegadores o chats (WhatsApp, Telegram). Revocar el permiso 'Instalar apps desconocidas' cierra esa puerta de entrada.",
-        whatWeCheck = "Centinela revisa qué aplicaciones de terceros (como navegadores o apps de mensajería) tienen concedido el permiso REQUEST_INSTALL_PACKAGES para instalar otras aplicaciones.",
+    private fun buildEducation(): CheckEducation = CheckEducation(
+        whyItMatters = trSync(
+            "La vía más común de infección por troyanos bancarios y spyware en Android es la instalación de archivos APK descargados desde navegadores o chats (WhatsApp, Telegram). Revocar el permiso 'Instalar apps desconocidas' cierra esa puerta de entrada.",
+            "The most common way banking trojans and spyware infect Android is through APK files downloaded from browsers or chats (WhatsApp, Telegram). Revoking the 'Install unknown apps' permission closes that entry point."
+        ),
+        whatWeCheck = trSync(
+            "Centinela revisa qué aplicaciones de terceros (como navegadores o apps de mensajería) tienen concedido el permiso REQUEST_INSTALL_PACKAGES para instalar otras aplicaciones.",
+            "Centinela checks which third-party apps (such as browsers or messaging apps) are granted the REQUEST_INSTALL_PACKAGES permission to install other apps."
+        ),
         stepByStepFix = listOf(
-            "Pulsa 'Revisar fuentes' para abrir los ajustes de acceso especial / aplicaciones.",
-            "Entra en 'Acceso especial de apps' → 'Instalar apps desconocidas'.",
-            "Desactiva el permiso en navegadores (Chrome, Brave, etc.), apps de mensajería (WhatsApp, Telegram) y exploradores de archivos.",
-            "Si necesitas instalar un APK verificado puntualmente, activa el permiso solo para ese momento y vuelve a apagarlo al terminar."
+            trSync(
+                "Pulsa 'Revisar fuentes' para abrir los ajustes de acceso especial / aplicaciones.",
+                "Tap 'Review sources' to open special app access / application settings."
+            ),
+            trSync(
+                "Entra en 'Acceso especial de apps' → 'Instalar apps desconocidas'.",
+                "Go to 'Special app access' → 'Install unknown apps'."
+            ),
+            trSync(
+                "Desactiva el permiso en navegadores (Chrome, Brave, etc.), apps de mensajería (WhatsApp, Telegram) y exploradores de archivos.",
+                "Turn off the permission for browsers (Chrome, Brave, etc.), messaging apps (WhatsApp, Telegram), and file managers."
+            ),
+            trSync(
+                "Si necesitas instalar un APK verificado puntualmente, activa el permiso solo para ese momento y vuelve a apagarlo al terminar.",
+                "If you ever need to install a verified APK, enable the permission temporarily and turn it off again once finished."
+            )
         )
     )
 
     override suspend fun audit(context: Context): SecurityCheck {
+        val education = buildEducation()
         val pm = context.packageManager
         val packages = try {
             @Suppress("DEPRECATION")
@@ -78,10 +98,16 @@ class UnknownSourcesAuditor : SecurityAuditor {
         return if (installersEnabled.isEmpty()) {
             SecurityCheck(
                 id = checkId,
-                title = "Instalación de Apps Desconocidas",
-                shortDescription = "Ninguna app de terceros puede instalar APKs.",
+                title = trSync("Instalación de Apps Desconocidas", "Unknown App Installation"),
+                shortDescription = trSync(
+                    "Ninguna app de terceros puede instalar APKs.",
+                    "No third-party app can install APKs."
+                ),
                 status = CheckStatus.SECURE,
-                technicalDetails = "No se detectaron navegadores, chats ni utilidades de terceros con permiso activo para instalar aplicaciones externas.",
+                technicalDetails = trSync(
+                    "No se detectaron navegadores, chats ni utilidades de terceros con permiso activo para instalar aplicaciones externas.",
+                    "No third-party browsers, chats, or utilities were detected with permission to install external apps."
+                ),
                 category = CheckCategory.APP_INSTALLATION,
                 rank = UserRank.VIGILANTE,
                 pointsWeight = 6,
@@ -90,19 +116,29 @@ class UnknownSourcesAuditor : SecurityAuditor {
             )
         } else {
             val preview = installersEnabled.take(5).joinToString("\n• ")
-            val extra = if (installersEnabled.size > 5) "\n… y ${installersEnabled.size - 5} más." else ""
+            val extra = if (installersEnabled.size > 5) {
+                trSync("\n… y ${installersEnabled.size - 5} más.", "\n… and ${installersEnabled.size - 5} more.")
+            } else {
+                ""
+            }
             SecurityCheck(
                 id = checkId,
-                title = "Instalación de Apps Desconocidas",
-                shortDescription = "${installersEnabled.size} apps autorizadas para instalar APKs.",
+                title = trSync("Instalación de Apps Desconocidas", "Unknown App Installation"),
+                shortDescription = trSync(
+                    "${installersEnabled.size} apps autorizadas para instalar APKs.",
+                    "${installersEnabled.size} apps allowed to install APKs."
+                ),
                 status = CheckStatus.WARNING,
-                technicalDetails = "Estas aplicaciones tienen permiso para instalar otras apps externas:\n• $preview$extra",
+                technicalDetails = trSync(
+                    "Estas aplicaciones tienen permiso para instalar otras apps externas:\n• $preview$extra",
+                    "These applications have permission to install other external apps:\n• $preview$extra"
+                ),
                 category = CheckCategory.APP_INSTALLATION,
                 rank = UserRank.VIGILANTE,
                 pointsWeight = 6,
                 remedyAction = RemedyAction.OpenSettings(
                     intentAction = Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                    label = "Revisar fuentes",
+                    label = trSync("Revisar fuentes", "Review sources"),
                     fallbackActions = listOf(
                         Settings.ACTION_APPLICATION_SETTINGS,
                         Settings.ACTION_SECURITY_SETTINGS

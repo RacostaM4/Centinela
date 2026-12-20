@@ -47,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.noctuasilens.centinela.core.i18n.tr
 import com.noctuasilens.centinela.domain.model.CheckCategory
 import com.noctuasilens.centinela.domain.model.CheckStatus
 import com.noctuasilens.centinela.domain.model.RemedyAction
@@ -93,10 +94,10 @@ fun SecurityCheckCard(
 ) {
     val colors = CentinelaThemeTokens.colors
     val (statusColor, statusText) = when (check.status) {
-        CheckStatus.SECURE -> colors.securityGreen to "Protegido"
-        CheckStatus.WARNING -> colors.securityAmber to "Atención"
-        CheckStatus.DANGER -> colors.securityRed to "Riesgo"
-        CheckStatus.UNKNOWN -> colors.textMuted to "Sin datos"
+        CheckStatus.SECURE -> colors.securityGreen to tr("Protegido", "Protected")
+        CheckStatus.WARNING -> colors.securityAmber to tr("Atención", "Warning")
+        CheckStatus.DANGER -> colors.securityRed to tr("Riesgo", "Risk")
+        CheckStatus.UNKNOWN -> colors.textMuted to tr("Sin datos", "No data")
     }
     val checkIcon = iconForCheck(check)
 
@@ -178,7 +179,7 @@ fun SecurityCheckCard(
 
             Icon(
                 imageVector = Icons.Outlined.ChevronRight,
-                contentDescription = "Ver guía",
+                contentDescription = tr("Ver guía", "View guide"),
                 tint = colors.textMuted,
                 modifier = Modifier.size(20.dp)
             )

@@ -29,6 +29,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.noctuasilens.centinela.core.i18n.LocalAppLanguage
+import com.noctuasilens.centinela.core.i18n.tr
 import com.noctuasilens.centinela.core.security.AuditEngine
 import com.noctuasilens.centinela.domain.model.AuditReport
 import com.noctuasilens.centinela.domain.model.UserRank
@@ -40,6 +42,7 @@ fun RankHeader(
     modifier: Modifier = Modifier
 ) {
     val colors = CentinelaThemeTokens.colors
+    val lang = LocalAppLanguage.current
     val progress = if (report.maxPoints > 0) {
         report.earnedPoints.toFloat() / report.maxPoints.toFloat()
     } else 0f
@@ -51,9 +54,10 @@ fun RankHeader(
 
     val completedLevel = AuditEngine.resolveCompletedRankLevel(report.checks)
     val rankLabel = if (completedLevel >= 1) {
-        "Rango ${UserRank.fromLevel(completedLevel).title}"
+        val rankTitle = UserRank.fromLevel(completedLevel).localizedTitle(lang)
+        tr("Rango $rankTitle", "$rankTitle Rank")
     } else {
-        "Iniciando en Polluelo"
+        tr("Iniciando en Polluelo", "Starting at Fledgling")
     }
 
     val accentColor = if (report.isRankCompleted) colors.securityGreen else colors.accent
@@ -73,14 +77,17 @@ fun RankHeader(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "ÍNDICE DE DEFENSA · ${rankLabel.uppercase()}",
+                    text = tr(
+                        "ÍNDICE DE DEFENSA · ${rankLabel.uppercase()}",
+                        "DEFENSE INDEX · ${rankLabel.uppercase()}"
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.accent,
                     letterSpacing = 1.sp
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Postura de Seguridad",
+                    text = tr("Postura de Seguridad", "Security Posture"),
                     style = MaterialTheme.typography.headlineMedium,
                     color = colors.textPrimary
                 )
@@ -106,7 +113,10 @@ fun RankHeader(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Puntuación ponderada según la criticidad real de cada control en tu dispositivo.",
+            text = tr(
+                "Puntuación ponderada según la criticidad real de cada control en tu dispositivo.",
+                "Score weighted by the real-world criticality of each control on your device."
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = colors.textSecondary
         )
@@ -119,7 +129,10 @@ fun RankHeader(
             verticalAlignment = Alignment.Bottom
         ) {
             Text(
-                text = "${report.earnedPoints} de ${report.maxPoints} pts (${report.passedChecks}/${report.totalChecks} controles)",
+                text = tr(
+                    "${report.earnedPoints} de ${report.maxPoints} pts (${report.passedChecks}/${report.totalChecks} controles)",
+                    "${report.earnedPoints} of ${report.maxPoints} pts (${report.passedChecks}/${report.totalChecks} checks)"
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )
@@ -153,27 +166,36 @@ fun RankHeader(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             StatusPill(
-                label = "${report.passedChecks} Protegidos",
+                label = tr(
+                    "${report.passedChecks} Protegidos",
+                    "${report.passedChecks} Protected"
+                ),
                 color = colors.securityGreen,
                 modifier = Modifier.weight(1f)
             )
             if (report.warningChecks > 0) {
                 StatusPill(
-                    label = "${report.warningChecks} Atención",
+                    label = tr(
+                        "${report.warningChecks} Atención",
+                        "${report.warningChecks} Warning"
+                    ),
                     color = colors.securityAmber,
                     modifier = Modifier.weight(1f)
                 )
             }
             if (report.dangerChecks > 0) {
                 StatusPill(
-                    label = "${report.dangerChecks} Riesgos",
+                    label = tr(
+                        "${report.dangerChecks} Riesgos",
+                        "${report.dangerChecks} Risks"
+                    ),
                     color = colors.securityRed,
                     modifier = Modifier.weight(1f)
                 )
             }
             if (report.warningChecks == 0 && report.dangerChecks == 0) {
                 StatusPill(
-                    label = "Sin alertas",
+                    label = tr("Sin alertas", "No alerts"),
                     color = colors.textMuted,
                     modifier = Modifier.weight(1f)
                 )

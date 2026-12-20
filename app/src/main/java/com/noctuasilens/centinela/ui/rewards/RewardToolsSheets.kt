@@ -63,6 +63,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.noctuasilens.centinela.R
+import com.noctuasilens.centinela.core.i18n.LocalAppLanguage
+import com.noctuasilens.centinela.core.i18n.tr
+import com.noctuasilens.centinela.core.i18n.trSync
 import com.noctuasilens.centinela.core.rewards.WallpaperGenerator
 import com.noctuasilens.centinela.domain.model.GlobalStanding
 import com.noctuasilens.centinela.domain.model.UserRank
@@ -80,9 +83,12 @@ fun RankCardPreviewSheet(
     onDismiss: () -> Unit
 ) {
     val colors = CentinelaThemeTokens.colors
+    val lang = LocalAppLanguage.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val rankTitle = rank.localizedTitle(lang)
+    val rankSubtitle = rank.localizedSubtitle(lang)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -100,7 +106,7 @@ fun RankCardPreviewSheet(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = "TARJETA DE LOGRO",
+                text = tr("TARJETA DE LOGRO", "ACHIEVEMENT CARD"),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 color = colors.accent
             )
@@ -128,7 +134,7 @@ fun RankCardPreviewSheet(
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.ic_launcher_foreground),
-                            contentDescription = "Ícono de Centinela",
+                            contentDescription = tr("Ícono de Centinela", "Centinela icon"),
                             modifier = Modifier.size(32.dp)
                         )
                     }
@@ -165,7 +171,10 @@ fun RankCardPreviewSheet(
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Text(
-                            text = "TOP ${standing.topPercent}% MUNDIAL",
+                            text = tr(
+                                "TOP ${standing.topPercent}% MUNDIAL",
+                                "TOP ${standing.topPercent}% WORLDWIDE"
+                            ),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 0.8.sp
@@ -177,7 +186,7 @@ fun RankCardPreviewSheet(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "Rango ${rank.title}",
+                        text = tr("Rango $rankTitle", "$rankTitle Rank"),
                         style = MaterialTheme.typography.headlineMedium.copy(
                             fontWeight = FontWeight.Bold
                         ),
@@ -188,14 +197,20 @@ fun RankCardPreviewSheet(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
-                        text = "Por encima del ${standing.aheadOfPercent}% en higiene digital",
+                        text = tr(
+                            "Por encima del ${standing.aheadOfPercent}% en higiene digital",
+                            "Ahead of ${standing.aheadOfPercent}% in digital hygiene"
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color(0xFFCBD5E1),
                         textAlign = TextAlign.Center
                     )
 
                     Text(
-                        text = "Nivel ${rank.levelNumber} · ${rank.subtitle}",
+                        text = tr(
+                            "Nivel ${rank.levelNumber} · $rankSubtitle",
+                            "Level ${rank.levelNumber} · $rankSubtitle"
+                        ),
                         style = MaterialTheme.typography.labelSmall,
                         color = Color(0xFF64748B),
                         textAlign = TextAlign.Center
@@ -222,14 +237,22 @@ fun RankCardPreviewSheet(
                                 .onSuccess { fileName ->
                                     Toast.makeText(
                                         context,
-                                        "Tarjeta guardada en Galería/Centinela ($fileName)",
+                                        trSync(
+                                            "Tarjeta guardada en Galería/Centinela ($fileName)",
+                                            "Card saved to Gallery/Centinela ($fileName)",
+                                            lang
+                                        ),
                                         Toast.LENGTH_LONG
                                     ).show()
                                 }
                                 .onFailure {
                                     Toast.makeText(
                                         context,
-                                        "No se pudo guardar la tarjeta",
+                                        trSync(
+                                            "No se pudo guardar la tarjeta",
+                                            "Could not save card",
+                                            lang
+                                        ),
                                         Toast.LENGTH_SHORT
                                     ).show()
                                 }
@@ -244,7 +267,7 @@ fun RankCardPreviewSheet(
                 ) {
                     Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Descargar")
+                    Text(tr("Descargar", "Download"))
                 }
 
                 OutlinedButton(
@@ -254,7 +277,11 @@ fun RankCardPreviewSheet(
                                 .onFailure {
                                     Toast.makeText(
                                         context,
-                                        "No se pudo compartir la tarjeta",
+                                        trSync(
+                                            "No se pudo compartir la tarjeta",
+                                            "Could not share card",
+                                            lang
+                                        ),
                                         Toast.LENGTH_SHORT
                                     ).show()
                                 }
@@ -270,7 +297,7 @@ fun RankCardPreviewSheet(
                 ) {
                     Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Compartir")
+                    Text(tr("Compartir", "Share"))
                 }
             }
         }
@@ -283,6 +310,7 @@ fun PasswordGeneratorSheet(
     onDismiss: () -> Unit
 ) {
     val colors = CentinelaThemeTokens.colors
+    val lang = LocalAppLanguage.current
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -319,17 +347,20 @@ fun PasswordGeneratorSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
-                text = "ARSENAL · GENERADOR OFFLINE",
+                text = tr("ARSENAL · GENERADOR OFFLINE", "ARSENAL · OFFLINE GENERATOR"),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 color = colors.accent
             )
             Text(
-                text = "Generador de Contraseñas",
+                text = tr("Generador de Contraseñas", "Password Generator"),
                 style = MaterialTheme.typography.headlineMedium,
                 color = colors.textPrimary
             )
             Text(
-                text = "Generada localmente con SecureRandom. Nunca sale de tu dispositivo.",
+                text = tr(
+                    "Generada localmente con SecureRandom. Nunca sale de tu dispositivo.",
+                    "Generated locally with SecureRandom. Never leaves your device."
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )
@@ -365,14 +396,22 @@ fun PasswordGeneratorSheet(
                 ) {
                     Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Nueva")
+                    Text(tr("Nueva", "New"))
                 }
 
                 OutlinedButton(
                     onClick = {
                         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         cm.setPrimaryClip(ClipData.newPlainText("Centinela Password", generatedPassword))
-                        Toast.makeText(context, "Contraseña copiada al portapapeles", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            context,
+                            trSync(
+                                "Contraseña copiada al portapapeles",
+                                "Password copied to clipboard",
+                                lang
+                            ),
+                            Toast.LENGTH_SHORT
+                        ).show()
                     },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(10.dp),
@@ -384,7 +423,7 @@ fun PasswordGeneratorSheet(
                 ) {
                     Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Copiar")
+                    Text(tr("Copiar", "Copy"))
                 }
             }
 
@@ -394,9 +433,16 @@ fun PasswordGeneratorSheet(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Longitud", style = MaterialTheme.typography.titleMedium, color = colors.textPrimary)
                 Text(
-                    "${length.roundToInt()} caracteres",
+                    tr("Longitud", "Length"),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary
+                )
+                Text(
+                    tr(
+                        "${length.roundToInt()} caracteres",
+                        "${length.roundToInt()} characters"
+                    ),
                     style = MaterialTheme.typography.labelLarge,
                     color = colors.accent
                 )
@@ -416,9 +462,9 @@ fun PasswordGeneratorSheet(
                 )
             )
 
-            GeneratorToggle("Mayúsculas (A-Z)", useUpper) { useUpper = it; regenerate() }
-            GeneratorToggle("Números (0-9)", useNumbers) { useNumbers = it; regenerate() }
-            GeneratorToggle("Símbolos (!@#$%&*)", useSymbols) { useSymbols = it; regenerate() }
+            GeneratorToggle(tr("Mayúsculas (A-Z)", "Uppercase (A-Z)"), useUpper) { useUpper = it; regenerate() }
+            GeneratorToggle(tr("Números (0-9)", "Numbers (0-9)"), useNumbers) { useNumbers = it; regenerate() }
+            GeneratorToggle(tr("Símbolos (!@#$%&*)", "Symbols (!@#$%&*)"), useSymbols) { useSymbols = it; regenerate() }
         }
     }
 }
@@ -477,16 +523,32 @@ fun EmergencyProtocolSheet(
 ) {
     val colors = CentinelaThemeTokens.colors
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val steps = remember {
-        listOf(
+    val steps = listOf(
+        tr(
             "Bloquea tu línea SIM / eSIM llamando de inmediato a tu operadora para evitar robo de SMS y llamadas.",
+            "Lock your SIM / eSIM by calling your carrier immediately to prevent SMS and call hijacking."
+        ),
+        tr(
             "Ingresa a Google Find My Device desde otro equipo para bloquear o borrar el dispositivo remotamente.",
+            "Open Google Find My Device from another device to lock or erase the phone remotely."
+        ),
+        tr(
             "Cierra sesiones activas en tu correo principal (Gmail / Proton) y cambia su contraseña.",
+            "Sign out active sessions on your primary email (Gmail / Proton) and change its password."
+        ),
+        tr(
             "Contacta a tus bancos para suspender la app móvil y tarjetas digitales vinculadas.",
+            "Contact your banks to suspend the mobile app and linked digital cards."
+        ),
+        tr(
             "Revoca sesiones en WhatsApp, Telegram y redes sociales; activa o verifica tu PIN de 2 pasos.",
-            "Reporta el IMEI del equipo como robado ante tu operadora y autoridades."
+            "Revoke sessions in WhatsApp, Telegram, and social media; enable or verify your 2-step PIN."
+        ),
+        tr(
+            "Reporta el IMEI del equipo como robado ante tu operadora y autoridades.",
+            "Report the device's IMEI as stolen to your carrier and authorities."
         )
-    }
+    )
     val checkedStates = remember { mutableStateListOf(*Array(steps.size) { false }) }
 
     ModalBottomSheet(
@@ -505,17 +567,26 @@ fun EmergencyProtocolSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "ARSENAL · RESPUESTA ANTE INCIDENTES",
+                text = tr(
+                    "ARSENAL · RESPUESTA ANTE INCIDENTES",
+                    "ARSENAL · INCIDENT RESPONSE"
+                ),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 color = colors.accent
             )
             Text(
-                text = "Protocolo ante robo o extravío",
+                text = tr(
+                    "Protocolo ante robo o extravío",
+                    "Theft or Loss Protocol"
+                ),
                 style = MaterialTheme.typography.headlineMedium,
                 color = colors.textPrimary
             )
             Text(
-                text = "Orden de prioridad para los primeros 5 minutos si pierdes acceso físico a tu teléfono.",
+                text = tr(
+                    "Orden de prioridad para los primeros 5 minutos si pierdes acceso físico a tu teléfono.",
+                    "Priority order for the first 5 minutes if you lose physical access to your phone."
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary
             )

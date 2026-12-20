@@ -43,6 +43,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.noctuasilens.centinela.core.i18n.LocalAppLanguage
+import com.noctuasilens.centinela.core.i18n.tr
 import com.noctuasilens.centinela.domain.model.CheckStatus
 import com.noctuasilens.centinela.domain.model.RemedyAction
 import com.noctuasilens.centinela.domain.model.SecurityCheck
@@ -56,14 +58,15 @@ fun CheckDetailSheet(
     onRemedyClick: (RemedyAction.OpenSettings) -> Unit
 ) {
     val colors = CentinelaThemeTokens.colors
+    val lang = LocalAppLanguage.current
     val uriHandler = LocalUriHandler.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val (statusColor, statusIcon, statusText) = when (check.status) {
-        CheckStatus.SECURE -> Triple(colors.securityGreen, Icons.Outlined.CheckCircle, "Protegido")
-        CheckStatus.WARNING -> Triple(colors.securityAmber, Icons.Outlined.WarningAmber, "Atención")
-        CheckStatus.DANGER -> Triple(colors.securityRed, Icons.Outlined.ErrorOutline, "Riesgo")
-        CheckStatus.UNKNOWN -> Triple(colors.textMuted, Icons.Outlined.HelpOutline, "Sin datos")
+        CheckStatus.SECURE -> Triple(colors.securityGreen, Icons.Outlined.CheckCircle, tr("Protegido", "Protected"))
+        CheckStatus.WARNING -> Triple(colors.securityAmber, Icons.Outlined.WarningAmber, tr("Atención", "Warning"))
+        CheckStatus.DANGER -> Triple(colors.securityRed, Icons.Outlined.ErrorOutline, tr("Riesgo", "Risk"))
+        CheckStatus.UNKNOWN -> Triple(colors.textMuted, Icons.Outlined.HelpOutline, tr("Sin datos", "No data"))
     }
 
     val diagnosisTextColor = when (check.status) {
@@ -117,7 +120,7 @@ fun CheckDetailSheet(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "${check.rank.title} · $statusText",
+                        text = "${check.rank.localizedTitle(lang)} · $statusText",
                         style = MaterialTheme.typography.labelMedium,
                         color = statusColor
                     )
@@ -128,7 +131,7 @@ fun CheckDetailSheet(
 
             // Diagnóstico actual (verde si está bien, rojo si requiere corrección)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                SectionHeading(title = "DIAGNÓSTICO ACTUAL")
+                SectionHeading(title = tr("DIAGNÓSTICO ACTUAL", "CURRENT DIAGNOSIS"))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -153,12 +156,12 @@ fun CheckDetailSheet(
 
             check.education?.let { edu ->
                 SheetSection(
-                    title = "¿POR QUÉ IMPORTA?",
+                    title = tr("¿POR QUÉ IMPORTA?", "WHY DOES IT MATTER?"),
                     body = edu.whyItMatters
                 )
 
                 SheetSection(
-                    title = "¿QUÉ VERIFICA CENTINELA?",
+                    title = tr("¿QUÉ VERIFICA CENTINELA?", "WHAT DOES CENTINELA CHECK?"),
                     body = edu.whatWeCheck
                 )
 
@@ -172,7 +175,12 @@ fun CheckDetailSheet(
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        SectionHeading(title = "ESCALA DE SEGURIDAD (DE MENOR A MAYOR)")
+                        SectionHeading(
+                            title = tr(
+                                "ESCALA DE SEGURIDAD (DE MENOR A MAYOR)",
+                                "SECURITY SCALE (LOW TO HIGH)"
+                            )
+                        )
 
                         edu.securityScale.forEachIndexed { index, (methodTitle, explanation) ->
                             val isHighest = index == edu.securityScale.lastIndex
@@ -202,7 +210,12 @@ fun CheckDetailSheet(
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        SectionHeading(title = "APPS RECOMENDADAS (PUNTOS POR PRIVACIDAD)")
+                        SectionHeading(
+                            title = tr(
+                                "APPS RECOMENDADAS (PUNTOS POR PRIVACIDAD)",
+                                "RECOMMENDED APPS (PRIVACY POINTS)"
+                            )
+                        )
 
                         check.recommendedApps.forEach { option ->
                             Column(
@@ -243,7 +256,12 @@ fun CheckDetailSheet(
                                             .padding(horizontal = 8.dp, vertical = 3.dp)
                                     ) {
                                         Text(
-                                            text = if (option.isInstalled) "Instalada · +${option.points} pts" else option.tierLabel,
+                                            text = if (option.isInstalled) {
+                                                tr(
+                                                    "Instalada · +${option.points} pts",
+                                                    "Installed · +${option.points} pts"
+                                                )
+                                            } else option.tierLabel,
                                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                                             color = if (option.isInstalled) colors.securityGreen else colors.accent
                                         )
@@ -272,7 +290,10 @@ fun CheckDetailSheet(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = "Descargar verificado en ${option.storeLabel}",
+                                        text = tr(
+                                            "Descargar verificado en ${option.storeLabel}",
+                                            "Download verified on ${option.storeLabel}"
+                                        ),
                                         style = MaterialTheme.typography.labelMedium
                                     )
                                 }
@@ -291,7 +312,12 @@ fun CheckDetailSheet(
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        SectionHeading(title = "CÓMO CORREGIRLO PASO A PASO")
+                        SectionHeading(
+                            title = tr(
+                                "CÓMO CORREGIRLO PASO A PASO",
+                                "HOW TO FIX IT STEP BY STEP"
+                            )
+                        )
 
                         edu.stepByStepFix.forEachIndexed { index, step ->
                             Row(

@@ -68,6 +68,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.noctuasilens.centinela.core.i18n.AppLanguage
+import com.noctuasilens.centinela.core.i18n.LocalAppLanguage
+import com.noctuasilens.centinela.core.i18n.tr
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
 import kotlinx.coroutines.delay
 
@@ -78,6 +81,7 @@ fun ThreatVideoPlayerSheet(
     onDismiss: () -> Unit
 ) {
     val colors = CentinelaThemeTokens.colors
+    val lang = LocalAppLanguage.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -223,7 +227,7 @@ fun ThreatVideoPlayerSheet(
                         .padding(horizontal = 8.dp, vertical = 4.dp)
                 ) {
                     Text(
-                        text = threat.severity.label.uppercase(),
+                        text = threat.severity.localizedLabel(lang).uppercase(),
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                         color = severityColor
                     )
@@ -368,7 +372,7 @@ fun ThreatVideoPlayerSheet(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Cargando video offline...",
+                                text = tr("Cargando video offline...", "Loading offline video..."),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color(0xFFCBD5E1)
                             )
@@ -392,7 +396,7 @@ fun ThreatVideoPlayerSheet(
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "No se pudo cargar el video",
+                                text = tr("No se pudo cargar el video", "Could not load video"),
                                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                                 color = Color(0xFFE2E8F0)
                             )
@@ -420,7 +424,7 @@ fun ThreatVideoPlayerSheet(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "Reintentar",
+                                    text = tr("Reintentar", "Retry"),
                                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
                                 )
                             }
@@ -489,9 +493,9 @@ fun ThreatVideoPlayerSheet(
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = when {
-                                isCompleted -> "Repetir"
-                                isPlaying -> "Pausar"
-                                else -> "Reproducir"
+                                isCompleted -> tr("Repetir", "Replay")
+                                isPlaying -> tr("Pausar", "Pause")
+                                else -> tr("Reproducir", "Play")
                             },
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
                         )
@@ -523,7 +527,7 @@ fun ThreatVideoPlayerSheet(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (isMuted) "Activar audio" else "Silenciar",
+                            text = if (isMuted) tr("Activar audio", "Unmute") else tr("Silenciar", "Mute"),
                             style = MaterialTheme.typography.labelMedium
                         )
                     }
@@ -535,6 +539,21 @@ fun ThreatVideoPlayerSheet(
                         style = MaterialTheme.typography.labelSmall,
                         color = Color(0xFF94A3B8)
                     )
+                }
+                if (lang == AppLanguage.ENGLISH) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color(0xFF0F172A))
+                            .border(1.dp, colors.surfaceBorder.copy(alpha = 0.5f))
+                            .padding(horizontal = 12.dp, vertical = 7.dp)
+                    ) {
+                        Text(
+                            text = "Video narration is in Spanish · Complete English guide below",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFF94A3B8)
+                        )
+                    }
                 }
             }
 
@@ -549,7 +568,7 @@ fun ThreatVideoPlayerSheet(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "¿QUÉ ES EN PALABRAS SIMPLES?",
+                    text = tr("¿QUÉ ES EN PALABRAS SIMPLES?", "WHAT IS IT IN SIMPLE WORDS?"),
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp),
                     color = colors.accent
                 )
@@ -567,7 +586,7 @@ fun ThreatVideoPlayerSheet(
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = "EJEMPLO REAL",
+                            text = tr("EJEMPLO REAL", "REAL-LIFE EXAMPLE"),
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                             color = colors.accent
                         )
@@ -591,7 +610,7 @@ fun ThreatVideoPlayerSheet(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "¿POR QUÉ IMPORTA Y QUÉ RIESGOS TIENE?",
+                    text = tr("¿POR QUÉ IMPORTA Y QUÉ RIESGOS TIENE?", "WHY DOES IT MATTER & RISKS?"),
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp),
                     color = colors.securityRed
                 )
@@ -633,7 +652,7 @@ fun ThreatVideoPlayerSheet(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "¿CÓMO PROTEGERTE EN ANDROID?",
+                    text = tr("¿CÓMO PROTEGERTE EN ANDROID?", "HOW TO PROTECT YOURSELF ON ANDROID?"),
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp),
                     color = colors.securityGreen
                 )

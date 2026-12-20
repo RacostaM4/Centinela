@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.Build
 import android.os.storage.StorageManager
 import android.provider.Settings
+import com.noctuasilens.centinela.core.i18n.trSync
 import com.noctuasilens.centinela.core.security.SecurityAuditor
 import com.noctuasilens.centinela.domain.model.CheckCategory
 import com.noctuasilens.centinela.domain.model.CheckEducation
@@ -21,14 +22,32 @@ import com.noctuasilens.centinela.domain.model.UserRank
 class StorageEncryptionAuditor : SecurityAuditor {
     override val checkId: String = "storage_encryption"
 
-    private val education = CheckEducation(
-        whyItMatters = "El cifrado basado en archivos (FBE) protege tus datos incluso si alguien extrae la memoria física del teléfono o intenta leerla por un puerto de recuperación sin tu clave.",
-        whatWeCheck = "Centinela verifica el estado real de cifrado mediante StorageManager.isEncrypted y DevicePolicyManager sobre el almacenamiento interno.",
+    private fun buildEducation(): CheckEducation = CheckEducation(
+        whyItMatters = trSync(
+            "El cifrado basado en archivos (FBE) protege tus datos incluso si alguien extrae la memoria física del teléfono o intenta leerla por un puerto de recuperación sin tu clave.",
+            "File-Based Encryption (FBE) protects your data even if someone physically extracts the phone's storage chip or attempts to read it via a recovery interface without your key."
+        ),
+        whatWeCheck = trSync(
+            "Centinela verifica el estado real de cifrado mediante StorageManager.isEncrypted y DevicePolicyManager sobre el almacenamiento interno.",
+            "Centinela checks the actual encryption status of internal storage using StorageManager.isEncrypted and DevicePolicyManager."
+        ),
         stepByStepFix = listOf(
-            "Abre los Ajustes de Seguridad del dispositivo.",
-            "Busca la sección Cifrado y credenciales (o Más ajustes de seguridad).",
-            "Asegúrate de tener un PIN o contraseña de bloqueo configurada para proteger las llaves de cifrado.",
-            "Si el equipo es antiguo y no cifra por defecto, activa 'Cifrar teléfono' con la batería cargada."
+            trSync(
+                "Abre los Ajustes de Seguridad del dispositivo.",
+                "Open your device's Security Settings."
+            ),
+            trSync(
+                "Busca la sección Cifrado y credenciales (o Más ajustes de seguridad).",
+                "Look for Encryption & credentials (or More security settings)."
+            ),
+            trSync(
+                "Asegúrate de tener un PIN o contraseña de bloqueo configurada para proteger las llaves de cifrado.",
+                "Make sure you have a lock PIN or password configured to protect the encryption keys."
+            ),
+            trSync(
+                "Si el equipo es antiguo y no cifra por defecto, activa 'Cifrar teléfono' con la batería cargada.",
+                "If the device is older and not encrypted by default, enable 'Encrypt phone' with the battery charged."
+            )
         )
     )
 
@@ -59,31 +78,40 @@ class StorageEncryptionAuditor : SecurityAuditor {
         return if (isEncrypted) {
             SecurityCheck(
                 id = checkId,
-                title = "Cifrado de Almacenamiento",
-                shortDescription = "Cifrado de disco (FBE) habilitado en el almacenamiento interno.",
+                title = trSync("Cifrado de Almacenamiento", "Storage Encryption"),
+                shortDescription = trSync(
+                    "Cifrado de disco (FBE) habilitado en el almacenamiento interno.",
+                    "Disk encryption (FBE) enabled on internal storage."
+                ),
                 status = CheckStatus.SECURE,
-                technicalDetails = "Tus archivos y bases de datos están protegidos contra extracción mediante conexión forense o desmontaje de chip.",
+                technicalDetails = trSync(
+                    "Tus archivos y bases de datos están protegidos contra extracción mediante conexión forense o desmontaje de chip.",
+                    "Your files and databases are protected against extraction via forensic connection or chip removal."
+                ),
                 category = CheckCategory.STORAGE_ENCRYPTION,
                 rank = UserRank.POLLUELO,
                 pointsWeight = 10,
                 remedyAction = RemedyAction.None,
-                education = education
+                education = buildEducation()
             )
         } else {
             SecurityCheck(
                 id = checkId,
-                title = "Cifrado de Almacenamiento",
-                shortDescription = "Almacenamiento no cifrado.",
+                title = trSync("Cifrado de Almacenamiento", "Storage Encryption"),
+                shortDescription = trSync("Almacenamiento no cifrado.", "Unencrypted storage."),
                 status = CheckStatus.DANGER,
-                technicalDetails = "El almacenamiento del dispositivo no se encuentra cifrado. Si se pierde o es robado, los datos pueden leerse directamente.",
+                technicalDetails = trSync(
+                    "El almacenamiento del dispositivo no se encuentra cifrado. Si se pierde o es robado, los datos pueden leerse directamente.",
+                    "Device storage is not encrypted. If lost or stolen, data can be read directly."
+                ),
                 category = CheckCategory.STORAGE_ENCRYPTION,
                 rank = UserRank.POLLUELO,
                 pointsWeight = 10,
                 remedyAction = RemedyAction.OpenSettings(
                     intentAction = Settings.ACTION_SECURITY_SETTINGS,
-                    label = "Ajustes de Seguridad"
+                    label = trSync("Ajustes de Seguridad", "Security Settings")
                 ),
-                education = education
+                education = buildEducation()
             )
         }
     }
