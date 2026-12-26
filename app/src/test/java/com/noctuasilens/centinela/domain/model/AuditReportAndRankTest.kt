@@ -183,4 +183,41 @@ class AuditReportAndRankTest {
             }
         }
     }
+
+    @Test
+    fun `protected plus pending checks always equal total checks across partial points and all statuses`() {
+        val fullSecureChecks = (1..10).map { index ->
+            fakeCheck("sec_$index", UserRank.POLLUELO, CheckStatus.SECURE, weight = 5)
+        }
+        val partialSecureCheck = SecurityCheck(
+            id = "private_browser",
+            title = "Navegador Web Privado",
+            shortDescription = "Brave (+3 pts)",
+            status = CheckStatus.SECURE,
+            technicalDetails = "Brave activo",
+            category = CheckCategory.PRIVATE_BROWSER,
+            rank = UserRank.APRENDIZ,
+            pointsWeight = 5,
+            earnedPoints = 3
+        )
+        val warningChecks = (1..6).map { index ->
+            fakeCheck("warn_$index", UserRank.VIGILANTE, CheckStatus.WARNING, weight = 5)
+        }
+        val dangerCheck = fakeCheck("danger_1", UserRank.CENTINELA, CheckStatus.DANGER, weight = 5)
+        val unknownCheck = fakeCheck("unknown_1", UserRank.GRAN_BUHO, CheckStatus.UNKNOWN, weight = 5)
+
+        val allChecks = fullSecureChecks + partialSecureCheck + warningChecks + dangerCheck + unknownCheck
+        val report = AuditReport(rank = UserRank.GRAN_BUHO, checks = allChecks)
+
+        assertEquals(19, report.totalChecks)
+        assertEquals(11, report.passedChecks)
+        assertEquals(8, report.pendingChecks)
+        assertEquals(report.totalChecks, report.passedChecks + report.pendingChecks)
+        allChecks.forEach { check ->
+            assertTrue(
+                "Check ${check.id} must be exclusively isProtected xor isPending",
+                check.isProtected xor check.isPending
+            )
+        }
+    }
 }

@@ -115,7 +115,7 @@ fun ExifCleanerSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
-                text = tr("ARSENAL · NIVEL CENTINELA", "ARSENAL · SENTINEL LEVEL"),
+                text = tr("Arsenal · Nivel Centinela", "Arsenal · Sentinel Level"),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 color = colors.accent
             )
@@ -287,8 +287,8 @@ fun AppIconSwitcherSheet(
         ) {
             Text(
                 text = tr(
-                    "PRIVACIDAD FÍSICA · NIVEL CENTINELA",
-                    "PHYSICAL PRIVACY · SENTINEL LEVEL"
+                    "Privacidad física · Nivel Centinela",
+                    "Physical privacy · Sentinel Level"
                 ),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 color = colors.accent

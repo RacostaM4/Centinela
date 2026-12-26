@@ -1,52 +1,55 @@
 package com.noctuasilens.centinela.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import com.noctuasilens.core.design.designsystem.NoctuaPalette
 
-// --- Modo Oscuro base (Pizarra marina + Cian técnico) ---
-val BackgroundDark = Color(0xFF0A0E14)
-val SurfaceDark = Color(0xFF101722)
-val SurfaceCardDark = Color(0xFF151F2E)
-val SurfaceElevatedDark = Color(0xFF1C293B)
-val SurfaceBorderDark = Color(0xFF27384F)
+// --- Modo Oscuro base (NDS v1: Obsidiana + Verde Esmeralda) ---
+val BackgroundDark = NoctuaPalette.ObsidianBase
+val SurfaceDark = NoctuaPalette.ObsidianBase
+val SurfaceCardDark = NoctuaPalette.ObsidianSurface
+val SurfaceElevatedDark = NoctuaPalette.ObsidianElevated
+val SurfaceBorderDark = NoctuaPalette.HairlineBorder
+val SubtleDividerDark = NoctuaPalette.SubtleDivider
 
-val AccentCyanDark = Color(0xFF38BDF8)
-val AccentCyanSurfaceDark = Color(0x2638BDF8)
+val AccentEmeraldDark = NoctuaPalette.EmeraldPrimary
+val AccentEmeraldSurfaceDark = NoctuaPalette.EmeraldSubtle
 
-val TextPrimaryDark = Color(0xFFF1F5F9)
-val TextSecondaryDark = Color(0xFF94A3B8)
-val TextMutedDark = Color(0xFF8B9BB4)
+val TextPrimaryDark = NoctuaPalette.InkPrimary
+val TextSecondaryDark = NoctuaPalette.InkSecondary
+val TextMutedDark = NoctuaPalette.InkMuted
 
-// --- Modo Claro (Perla ejecutiva + Azul Cobalto) ---
-val BackgroundLight = Color(0xFFEFF4F9)
-val SurfaceLight = Color(0xFFE2EBF4)
-val SurfaceCardLight = Color(0xFFFFFFFF)
-val SurfaceElevatedLight = Color(0xFFF1F5F9)
-val SurfaceBorderLight = Color(0xFFCBD5E1)
+// --- Modo Claro (NDS v1 Claro: Superficies limpias + Esmeralda profundo) ---
+val BackgroundLight = NoctuaPalette.LightBase
+val SurfaceLight = NoctuaPalette.LightBase
+val SurfaceCardLight = NoctuaPalette.LightSurface
+val SurfaceElevatedLight = NoctuaPalette.LightElevated
+val SurfaceBorderLight = NoctuaPalette.LightHairlineBorder
+val SubtleDividerLight = NoctuaPalette.LightSubtleDivider
 
-val AccentCyanLight = Color(0xFF0369A1)
-val AccentCyanSurfaceLight = Color(0x1F0369A1)
+val AccentEmeraldLight = NoctuaPalette.EmeraldLight
+val AccentEmeraldSurfaceLight = NoctuaPalette.EmeraldSubtleLight
 
-val TextPrimaryLight = Color(0xFF0F172A)
-val TextSecondaryLight = Color(0xFF334155)
-val TextMutedLight = Color(0xFF475569)
+val TextPrimaryLight = NoctuaPalette.InkLightPrimary
+val TextSecondaryLight = NoctuaPalette.InkLightSecondary
+val TextMutedLight = NoctuaPalette.InkLightMuted
 
-// --- Temas Pro Desbloqueables (identidad visual marcada en pantalla, botones y letra) ---
+// --- Temas Pro Desbloqueables (bordes sutiles NDS v1) ---
 val AccentAmoledIndigo = Color(0xFF818CF8)
-val AccentAmoledIndigoSurface = Color(0x29818CF8)
+val AccentAmoledIndigoSurface = Color(0x1F818CF8)
 
 val AccentTerminal = Color(0xFF34D399)
-val AccentTerminalSurface = Color(0x2634D399)
+val AccentTerminalSurface = Color(0x1F34D399)
 
-val AccentNoctuaGold = Color(0xFFFBBF24)
-val AccentNoctuaGoldSurface = Color(0x26FBBF24)
+val AccentNoctuaGold = Color(0xFFE5B84B)
+val AccentNoctuaGoldSurface = Color(0x1FE5B84B)
 
-val AccentPlatinum = Color(0xFF93C5FD)
-val AccentPlatinumSurface = Color(0x2493C5FD)
+val AccentPlatinum = Color(0xFFC5CDD8)
+val AccentPlatinumSurface = Color(0x1FC5CDD8)
 
-// --- Estados semánticos compartidos (contraste WCAG AA) ---
-val SecurityGreen = Color(0xFF10B981)
-val SecurityGreenDarkText = Color(0xFF047857)
-val SecurityAmber = Color(0xFFF59E0B)
-val SecurityAmberDarkText = Color(0xFFB45309)
-val SecurityRed = Color(0xFFF87171)
-val SecurityRedDarkText = Color(0xFFDC2626)
+// --- Estados semánticos compartidos (NDS v1) ---
+val SecurityGreen = NoctuaPalette.EmeraldPrimary
+val SecurityGreenDarkText = NoctuaPalette.EmeraldLight
+val SecurityAmber = NoctuaPalette.AmberAttention
+val SecurityAmberDarkText = NoctuaPalette.AmberLight
+val SecurityRed = NoctuaPalette.CrimsonCritical
+val SecurityRedDarkText = NoctuaPalette.CrimsonLight

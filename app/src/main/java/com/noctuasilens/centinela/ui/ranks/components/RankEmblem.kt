@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.noctuasilens.centinela.domain.model.UserRank
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
+import com.noctuasilens.core.design.designsystem.NoctuaPalette
 
 /**
  * Emblema geométrico de Centinela que evoluciona en presencia, detalle y autoridad
@@ -32,7 +33,7 @@ fun RankEmblem(
     // Adapta el color del escudo y trazos al tema activo (salvo en la tarjeta de marca exportable)
     val primaryStroke = when {
         !isActive -> colors.textMuted
-        forceBrandCyan -> Color(0xFF38BDF8)
+        forceBrandCyan -> NoctuaPalette.EmeraldPrimary
         else -> colors.emblemPrimaryStroke
     }
     val brightStroke = when {
@@ -46,7 +47,7 @@ fun RankEmblem(
     }
     val deepFill = when {
         !isActive -> colors.surfaceElevated
-        forceBrandCyan -> Color(0xFF0B1928)
+        forceBrandCyan -> Color(0xFF0D1B16)
         else -> colors.emblemFill
     }
 

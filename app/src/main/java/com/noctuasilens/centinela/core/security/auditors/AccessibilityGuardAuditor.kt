@@ -64,7 +64,7 @@ class AccessibilityGuardAuditor : SecurityAuditor {
         if (services.isEmpty()) {
             return SecurityCheck(
                 id = checkId,
-                title = trSync("Servicios de Accesibilidad", "Accessibility Services"),
+                title = trSync("Accesibilidad activa", "Accessibility access"),
                 shortDescription = trSync(
                     "Sin servicios de accesibilidad activos.",
                     "No active accessibility services."
@@ -95,7 +95,7 @@ class AccessibilityGuardAuditor : SecurityAuditor {
 
         return SecurityCheck(
             id = checkId,
-            title = trSync("Servicios de Accesibilidad", "Accessibility Services"),
+            title = trSync("Accesibilidad activa", "Accessibility access"),
             shortDescription = trSync(
                 "${labels.size} servicio(s) con lectura de pantalla activo(s).",
                 "${labels.size} active screen-reading service(s)."

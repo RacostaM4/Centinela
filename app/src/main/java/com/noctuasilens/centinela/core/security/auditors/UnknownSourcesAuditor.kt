@@ -98,7 +98,7 @@ class UnknownSourcesAuditor : SecurityAuditor {
         return if (installersEnabled.isEmpty()) {
             SecurityCheck(
                 id = checkId,
-                title = trSync("Instalación de Apps Desconocidas", "Unknown App Installation"),
+                title = trSync("Apps de origen externo", "Unknown app installs"),
                 shortDescription = trSync(
                     "Ninguna app de terceros puede instalar APKs.",
                     "No third-party app can install APKs."
@@ -123,7 +123,7 @@ class UnknownSourcesAuditor : SecurityAuditor {
             }
             SecurityCheck(
                 id = checkId,
-                title = trSync("Instalación de Apps Desconocidas", "Unknown App Installation"),
+                title = trSync("Apps de origen externo", "Unknown app installs"),
                 shortDescription = trSync(
                     "${installersEnabled.size} apps autorizadas para instalar APKs.",
                     "${installersEnabled.size} apps allowed to install APKs."

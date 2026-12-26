@@ -103,7 +103,7 @@ class SensitivePermissionsAuditor : SecurityAuditor {
         return if (anomalousApps.isEmpty()) {
             SecurityCheck(
                 id = checkId,
-                title = trSync("Permisos de Aplicaciones", "App Permissions"),
+                title = trSync("Permisos de apps", "App permissions"),
                 shortDescription = trSync(
                     "Sin permisos inusuales detectados en tus apps.",
                     "No unusual permissions detected in your apps."
@@ -129,7 +129,7 @@ class SensitivePermissionsAuditor : SecurityAuditor {
             }
             SecurityCheck(
                 id = checkId,
-                title = trSync("Permisos de Aplicaciones", "App Permissions"),
+                title = trSync("Permisos de apps", "App permissions"),
                 shortDescription = trSync(
                     "${anomalousApps.size} apps con permisos inusuales o de alto riesgo.",
                     "${anomalousApps.size} apps with unusual or high-risk permissions."

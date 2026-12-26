@@ -78,7 +78,7 @@ class StorageEncryptionAuditor : SecurityAuditor {
         return if (isEncrypted) {
             SecurityCheck(
                 id = checkId,
-                title = trSync("Cifrado de Almacenamiento", "Storage Encryption"),
+                title = trSync("Cifrado local", "Local encryption"),
                 shortDescription = trSync(
                     "Cifrado de disco (FBE) habilitado en el almacenamiento interno.",
                     "Disk encryption (FBE) enabled on internal storage."
@@ -97,7 +97,7 @@ class StorageEncryptionAuditor : SecurityAuditor {
         } else {
             SecurityCheck(
                 id = checkId,
-                title = trSync("Cifrado de Almacenamiento", "Storage Encryption"),
+                title = trSync("Cifrado local", "Local encryption"),
                 shortDescription = trSync("Almacenamiento no cifrado.", "Unencrypted storage."),
                 status = CheckStatus.DANGER,
                 technicalDetails = trSync(

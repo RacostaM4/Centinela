@@ -144,7 +144,7 @@ class AuthenticatorAppAuditor : SecurityAuditor {
             bestRecommended != null -> {
                 SecurityCheck(
                     id = checkId,
-                    title = trSync("Autenticación 2FA sin SMS", "SMS-free 2FA Authentication"),
+                    title = trSync("2FA sin SMS", "SMS-free 2FA"),
                     shortDescription = trSync(
                         "Autenticador detectado (${bestRecommended.name} · +${bestRecommended.points} pts).",
                         "Authenticator detected (${bestRecommended.name} · +${bestRecommended.points} pts)."
@@ -167,7 +167,7 @@ class AuthenticatorAppAuditor : SecurityAuditor {
                 val partialPts = 5
                 SecurityCheck(
                     id = checkId,
-                    title = trSync("Autenticación 2FA sin SMS", "SMS-free 2FA Authentication"),
+                    title = trSync("2FA sin SMS", "SMS-free 2FA"),
                     shortDescription = trSync(
                         "Autenticador detectado (${otherInstalled.first()} · +$partialPts pts).",
                         "Authenticator detected (${otherInstalled.first()} · +$partialPts pts)."
@@ -189,7 +189,7 @@ class AuthenticatorAppAuditor : SecurityAuditor {
             else -> {
                 SecurityCheck(
                     id = checkId,
-                    title = trSync("Autenticación 2FA sin SMS", "SMS-free 2FA Authentication"),
+                    title = trSync("2FA sin SMS", "SMS-free 2FA"),
                     shortDescription = trSync(
                         "No se detectó app autenticadora 2FA (0/$maxPts pts).",
                         "No 2FA authenticator app detected (0/$maxPts pts)."

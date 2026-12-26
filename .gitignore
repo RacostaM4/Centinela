@@ -39,4 +39,5 @@ app/release/
 keystore.properties
 play-service-account.json
 *.aab
+preview_videos/
 

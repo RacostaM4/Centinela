@@ -121,7 +121,7 @@ class VpnTunnelAuditor : SecurityAuditor {
         if (capabilities == null) {
             return SecurityCheck(
                 id = checkId,
-                title = trSync("Cifrado en Tránsito (VPN)", "Encryption in Transit (VPN)"),
+                title = trSync("Túnel VPN cifrado", "Encrypted VPN"),
                 shortDescription = trSync(
                     "Sin conexión de red activa para auditar.",
                     "No active network connection to audit."
@@ -153,7 +153,7 @@ class VpnTunnelAuditor : SecurityAuditor {
             val appNoteEn = bestInstalled?.let { " with ${it.name}" } ?: ""
             SecurityCheck(
                 id = checkId,
-                title = trSync("Cifrado en Tránsito (VPN)", "Encryption in Transit (VPN)"),
+                title = trSync("Túnel VPN cifrado", "Encrypted VPN"),
                 shortDescription = trSync(
                     "Túnel VPN cifrado activo$appNoteEs (+$earned/$maxPts pts).",
                     "Active encrypted VPN tunnel$appNoteEn (+$earned/$maxPts pts)."
@@ -189,7 +189,7 @@ class VpnTunnelAuditor : SecurityAuditor {
             }
             SecurityCheck(
                 id = checkId,
-                title = trSync("Cifrado en Tránsito (VPN)", "Encryption in Transit (VPN)"),
+                title = trSync("Túnel VPN cifrado", "Encrypted VPN"),
                 shortDescription = if (bestInstalled != null) {
                     trSync(
                         "${bestInstalled.name} instalada pero apagada (+$partial/$maxPts pts).",

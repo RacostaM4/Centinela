@@ -4,6 +4,7 @@ import android.content.Context
 import com.noctuasilens.centinela.core.i18n.AppLanguage
 import com.noctuasilens.centinela.core.i18n.AppLocale
 import com.noctuasilens.centinela.core.i18n.trSync
+import com.noctuasilens.core.design.designsystem.NoctuaPersonality
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,6 +37,7 @@ enum class ThemeMode(
 
 data class UserSettings(
     val themeMode: ThemeMode = ThemeMode.DARK,
+    val personality: NoctuaPersonality = NoctuaPersonality.CLASSIC,
     val autoAuditOnResume: Boolean = true,
     val showSplashOnLaunch: Boolean = true,
     val hasCompletedOnboarding: Boolean = false,
@@ -62,11 +64,15 @@ class AppPreferences(context: Context) {
     private fun readSettings(): UserSettings {
         val themeName = prefs.getString(KEY_THEME_MODE, ThemeMode.DARK.name)
         val themeMode = ThemeMode.entries.find { it.name == themeName } ?: ThemeMode.DARK
+        val personality = NoctuaPersonality.fromStorageValue(
+            prefs.getString(KEY_PERSONALITY, NoctuaPersonality.CLASSIC.name)
+        )
         val language = AppLanguage.fromCode(prefs.getString(KEY_LANGUAGE, null))
             ?: AppLanguage.systemDefault()
         AppLocale.current = language
         return UserSettings(
             themeMode = themeMode,
+            personality = personality,
             autoAuditOnResume = prefs.getBoolean(KEY_AUTO_AUDIT_ON_RESUME, true),
             showSplashOnLaunch = prefs.getBoolean(KEY_SHOW_SPLASH, true),
             hasCompletedOnboarding = prefs.getBoolean(KEY_ONBOARDING_DONE, false),
@@ -87,6 +93,11 @@ class AppPreferences(context: Context) {
     fun setThemeMode(mode: ThemeMode) {
         prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
         _settings.value = _settings.value.copy(themeMode = mode)
+    }
+
+    fun setPersonality(personality: NoctuaPersonality) {
+        prefs.edit().putString(KEY_PERSONALITY, personality.name).apply()
+        _settings.value = _settings.value.copy(personality = personality)
     }
 
     fun setAutoAuditOnResume(enabled: Boolean) {
@@ -141,6 +152,7 @@ class AppPreferences(context: Context) {
     fun resetDefaults() {
         prefs.edit()
             .remove(KEY_THEME_MODE)
+            .remove(KEY_PERSONALITY)
             .remove(KEY_AUTO_AUDIT_ON_RESUME)
             .remove(KEY_SHOW_SPLASH)
             .apply()
@@ -153,6 +165,7 @@ class AppPreferences(context: Context) {
     private companion object {
         const val PREFS_NAME = "centinela_prefs"
         const val KEY_THEME_MODE = "theme_mode"
+        const val KEY_PERSONALITY = "ui_personality"
         const val KEY_AUTO_AUDIT_ON_RESUME = "auto_audit_on_resume"
         const val KEY_SHOW_SPLASH = "show_splash"
         const val KEY_ONBOARDING_DONE = "onboarding_done"

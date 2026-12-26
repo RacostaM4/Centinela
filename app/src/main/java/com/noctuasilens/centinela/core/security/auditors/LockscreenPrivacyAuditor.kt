@@ -98,7 +98,7 @@ class LockscreenPrivacyAuditor : SecurityAuditor {
             }
             SecurityCheck(
                 id = checkId,
-                title = trSync("Privacidad en Pantalla Bloqueada", "Lock Screen Privacy"),
+                title = trSync("Notificaciones en bloqueo", "Lock screen privacy"),
                 shortDescription = trSync(
                     "Contenido sensible protegido en bloqueo.",
                     "Sensitive content protected when locked."
@@ -114,7 +114,7 @@ class LockscreenPrivacyAuditor : SecurityAuditor {
         } else {
             SecurityCheck(
                 id = checkId,
-                title = trSync("Privacidad en Pantalla Bloqueada", "Lock Screen Privacy"),
+                title = trSync("Notificaciones en bloqueo", "Lock screen privacy"),
                 shortDescription = trSync(
                     "Notificaciones visibles sin desbloquear el equipo.",
                     "Notifications visible without unlocking the device."

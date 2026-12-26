@@ -46,7 +46,7 @@ class AuditStreakAuditor : SecurityAuditor {
         return if (daysCount >= 3) {
             SecurityCheck(
                 id = checkId,
-                title = trSync("Hábito de Higiene Digital", "Digital Hygiene Habit"),
+                title = trSync("Hábito de revisión", "Audit routine"),
                 shortDescription = trSync(
                     "Constancia verificada ($daysCount días auditados).",
                     "Verified consistency ($daysCount days audited)."
@@ -65,7 +65,7 @@ class AuditStreakAuditor : SecurityAuditor {
         } else {
             SecurityCheck(
                 id = checkId,
-                title = trSync("Hábito de Higiene Digital", "Digital Hygiene Habit"),
+                title = trSync("Hábito de revisión", "Audit routine"),
                 shortDescription = trSync(
                     "$daysCount de 3 días de revisión periódica.",
                     "$daysCount of 3 periodic checkup days."

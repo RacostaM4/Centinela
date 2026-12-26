@@ -347,7 +347,7 @@ fun PasswordGeneratorSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
-                text = tr("ARSENAL · GENERADOR OFFLINE", "ARSENAL · OFFLINE GENERATOR"),
+                text = tr("Arsenal · Generador offline", "Arsenal · Offline generator"),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 color = colors.accent
             )
@@ -568,8 +568,8 @@ fun EmergencyProtocolSheet(
         ) {
             Text(
                 text = tr(
-                    "ARSENAL · RESPUESTA ANTE INCIDENTES",
-                    "ARSENAL · INCIDENT RESPONSE"
+                    "Arsenal · Respuesta ante incidentes",
+                    "Arsenal · Incident response"
                 ),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 color = colors.accent

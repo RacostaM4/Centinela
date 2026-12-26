@@ -127,7 +127,7 @@ class EncryptedStorageAuditor : SecurityAuditor {
         return if (best != null) {
             SecurityCheck(
                 id = checkId,
-                title = trSync("Nube Cifrada / Respaldo Local", "Encrypted Cloud / Local Backup"),
+                title = trSync("Respaldo cifrado", "Encrypted backup"),
                 shortDescription = trSync(
                     "${best.name} detectado (+$earned/$maxPts pts).",
                     "${best.name} detected (+$earned/$maxPts pts)."
@@ -148,7 +148,7 @@ class EncryptedStorageAuditor : SecurityAuditor {
         } else {
             SecurityCheck(
                 id = checkId,
-                title = trSync("Nube Cifrada / Respaldo Local", "Encrypted Cloud / Local Backup"),
+                title = trSync("Respaldo cifrado", "Encrypted backup"),
                 shortDescription = trSync(
                     "Sin almacenamiento cifrado E2EE detectado (0/$maxPts pts).",
                     "No E2EE encrypted storage detected (0/$maxPts pts)."

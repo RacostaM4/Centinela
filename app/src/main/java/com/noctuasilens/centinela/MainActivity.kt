@@ -41,14 +41,19 @@ class MainActivity : ComponentActivity() {
             }
 
             CompositionLocalProvider(LocalAppLanguage provides userSettings.language) {
-                CentinelaTheme(themeMode = userSettings.themeMode) {
+                CentinelaTheme(
+                    themeMode = userSettings.themeMode,
+                    personality = userSettings.personality
+                ) {
                     var showSplash by rememberSaveable {
                         mutableStateOf(userSettings.showSplashOnLaunch)
                     }
+                    var replayGuideActive by rememberSaveable { mutableStateOf(false) }
+                    var pendingSpotlightTour by rememberSaveable { mutableStateOf(false) }
 
                     val stage = when {
                         showSplash -> 0
-                        !userSettings.hasCompletedOnboarding -> 1
+                        !userSettings.hasCompletedOnboarding || replayGuideActive -> 1
                         else -> 2
                     }
 
@@ -60,7 +65,16 @@ class MainActivity : ComponentActivity() {
                         when (currentStage) {
                             0 -> SplashScreen(onTimeout = { showSplash = false })
                             1 -> OnboardingScreen(
-                                onFinish = appPreferences::completeOnboarding,
+                                onStartTour = {
+                                    appPreferences.completeOnboarding()
+                                    replayGuideActive = false
+                                    pendingSpotlightTour = true
+                                },
+                                onSkip = {
+                                    appPreferences.completeOnboarding()
+                                    replayGuideActive = false
+                                    pendingSpotlightTour = false
+                                },
                                 onLanguageChange = handleLanguageChange
                             )
                             else -> CentinelaShell(
@@ -68,10 +82,14 @@ class MainActivity : ComponentActivity() {
                                 settings = userSettings,
                                 progress = userProgress,
                                 onThemeModeChange = appPreferences::setThemeMode,
+                                onPersonalityChange = appPreferences::setPersonality,
                                 onLanguageChange = handleLanguageChange,
                                 onAutoAuditChange = appPreferences::setAutoAuditOnResume,
                                 onShowSplashChange = appPreferences::setShowSplashOnLaunch,
-                                onResetDefaults = appPreferences::resetDefaults
+                                onReplayGuide = { replayGuideActive = true },
+                                onResetDefaults = appPreferences::resetDefaults,
+                                startSpotlightTour = pendingSpotlightTour,
+                                onSpotlightTourConsumed = { pendingSpotlightTour = false }
                             )
                         }
                     }

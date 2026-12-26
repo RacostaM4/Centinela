@@ -49,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -166,7 +167,7 @@ private fun emergencyPlaybooks(lang: AppLanguage): List<ThreatPlaybook> = listOf
 
 private fun recommendedTools(lang: AppLanguage): List<RecommendedTool> = listOf(
     RecommendedTool(
-        category = trSync("NAVEGACIÓN Y BÚSQUEDA PRIVADA", "PRIVATE BROWSING & SEARCH", lang),
+        category = trSync("Navegación y búsqueda privada", "Private browsing & search", lang),
         recommendation = trSync(
             "Brave / Firefox + Brave Search o DuckDuckGo",
             "Brave / Firefox + Brave Search or DuckDuckGo",
@@ -353,7 +354,7 @@ fun GuideScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(colors.background),
+            .background(Color.Transparent),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
@@ -627,7 +628,7 @@ fun GuideScreen(
                     .padding(16.dp)
             ) {
                 Text(
-                    text = "CENTINELA · BY NOCTUA SECURITY",
+                    text = "Centinela · by Noctua Security",
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                     color = colors.accent
                 )

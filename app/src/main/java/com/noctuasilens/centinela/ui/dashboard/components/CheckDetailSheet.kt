@@ -49,6 +49,9 @@ import com.noctuasilens.centinela.domain.model.CheckStatus
 import com.noctuasilens.centinela.domain.model.RemedyAction
 import com.noctuasilens.centinela.domain.model.SecurityCheck
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
+import com.noctuasilens.core.design.NoctuaThemeTokens
+import com.noctuasilens.core.design.designsystem.noctuaPressScale
+import com.noctuasilens.core.design.designsystem.rememberNoctuaHaptics
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,6 +63,7 @@ fun CheckDetailSheet(
     val colors = CentinelaThemeTokens.colors
     val lang = LocalAppLanguage.current
     val uriHandler = LocalUriHandler.current
+    val haptics = rememberNoctuaHaptics()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val (statusColor, statusIcon, statusText) = when (check.status) {
@@ -127,11 +131,11 @@ fun CheckDetailSheet(
                 }
             }
 
-            HorizontalDivider(color = colors.surfaceBorder, thickness = 1.dp)
+            HorizontalDivider(color = colors.subtleDivider, thickness = 0.75.dp)
 
             // Diagnóstico actual (verde si está bien, rojo si requiere corrección)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                SectionHeading(title = tr("DIAGNÓSTICO ACTUAL", "CURRENT DIAGNOSIS"))
+                SectionHeading(title = tr("Diagnóstico actual", "Current diagnosis"))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -156,12 +160,12 @@ fun CheckDetailSheet(
 
             check.education?.let { edu ->
                 SheetSection(
-                    title = tr("¿POR QUÉ IMPORTA?", "WHY DOES IT MATTER?"),
+                    title = tr("¿Por qué importa?", "Why does it matter?"),
                     body = edu.whyItMatters
                 )
 
                 SheetSection(
-                    title = tr("¿QUÉ VERIFICA CENTINELA?", "WHAT DOES CENTINELA CHECK?"),
+                    title = tr("¿Qué verifica Centinela?", "What does Centinela check?"),
                     body = edu.whatWeCheck
                 )
 
@@ -177,8 +181,8 @@ fun CheckDetailSheet(
                     ) {
                         SectionHeading(
                             title = tr(
-                                "ESCALA DE SEGURIDAD (DE MENOR A MAYOR)",
-                                "SECURITY SCALE (LOW TO HIGH)"
+                                "Escala de seguridad (de menor a mayor)",
+                                "Security scale (low to high)"
                             )
                         )
 
@@ -212,8 +216,8 @@ fun CheckDetailSheet(
                     ) {
                         SectionHeading(
                             title = tr(
-                                "APPS RECOMENDADAS (PUNTOS POR PRIVACIDAD)",
-                                "RECOMMENDED APPS (PRIVACY POINTS)"
+                                "Apps recomendadas (puntos por privacidad)",
+                                "Recommended apps (privacy points)"
                             )
                         )
 
@@ -314,8 +318,8 @@ fun CheckDetailSheet(
                     ) {
                         SectionHeading(
                             title = tr(
-                                "CÓMO CORREGIRLO PASO A PASO",
-                                "HOW TO FIX IT STEP BY STEP"
+                                "Cómo corregirlo paso a paso",
+                                "How to fix it step by step"
                             )
                         )
 
@@ -354,11 +358,14 @@ fun CheckDetailSheet(
                 val action = check.remedyAction
                 Button(
                     onClick = {
+                        haptics.subtlePress()
                         onDismiss()
                         onRemedyClick(action)
                     },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .noctuaPressScale(),
+                    shape = NoctuaThemeTokens.shapes.control,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = colors.accent,
                         contentColor = colors.onAccent

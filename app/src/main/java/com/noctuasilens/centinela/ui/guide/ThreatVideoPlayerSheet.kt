@@ -72,6 +72,7 @@ import com.noctuasilens.centinela.core.i18n.AppLanguage
 import com.noctuasilens.centinela.core.i18n.LocalAppLanguage
 import com.noctuasilens.centinela.core.i18n.tr
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
+import com.noctuasilens.core.design.designsystem.NoctuaPalette
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -239,14 +240,14 @@ fun ThreatVideoPlayerSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0xFF0B1220))
+                    .background(NoctuaPalette.ObsidianBase)
                     .border(1.dp, threat.accentColor.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(16f / 9f)
-                        .background(Color(0xFF0B1220))
+                        .background(NoctuaPalette.ObsidianBase)
                         .clickable(enabled = isPrepared && !hasError) { togglePlayback() },
                     contentAlignment = Alignment.Center
                 ) {
@@ -361,7 +362,7 @@ fun ThreatVideoPlayerSheet(
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(Color(0xCC0B1220)),
+                                .background(NoctuaPalette.ObsidianBase.copy(alpha = 0.80f)),
                             verticalArrangement = Arrangement.Center,
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
@@ -374,7 +375,7 @@ fun ThreatVideoPlayerSheet(
                             Text(
                                 text = tr("Cargando video offline...", "Loading offline video..."),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFFCBD5E1)
+                                color = NoctuaPalette.InkSecondary
                             )
                         }
                     }
@@ -383,7 +384,7 @@ fun ThreatVideoPlayerSheet(
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(Color(0xEB0B1220))
+                                .background(NoctuaPalette.ObsidianBase.copy(alpha = 0.92f))
                                 .padding(16.dp),
                             verticalArrangement = Arrangement.Center,
                             horizontalAlignment = Alignment.CenterHorizontally
@@ -398,7 +399,7 @@ fun ThreatVideoPlayerSheet(
                             Text(
                                 text = tr("No se pudo cargar el video", "Could not load video"),
                                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-                                color = Color(0xFFE2E8F0)
+                                color = NoctuaPalette.InkPrimary
                             )
                             Spacer(modifier = Modifier.height(10.dp))
                             Button(
@@ -414,7 +415,7 @@ fun ThreatVideoPlayerSheet(
                                 shape = RoundedCornerShape(10.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = colors.accent,
-                                    contentColor = Color(0xFF0B1220)
+                                    contentColor = NoctuaPalette.ObsidianBase
                                 )
                             ) {
                                 Icon(
@@ -454,10 +455,10 @@ fun ThreatVideoPlayerSheet(
                     colors = SliderDefaults.colors(
                         thumbColor = colors.accent,
                         activeTrackColor = colors.accent,
-                        inactiveTrackColor = Color(0xFF1E293B),
-                        disabledThumbColor = Color(0xFF475569),
-                        disabledActiveTrackColor = Color(0xFF334155),
-                        disabledInactiveTrackColor = Color(0xFF1E293B)
+                        inactiveTrackColor = NoctuaPalette.ObsidianElevated,
+                        disabledThumbColor = NoctuaPalette.InkMuted,
+                        disabledActiveTrackColor = NoctuaPalette.ObsidianElevated,
+                        disabledInactiveTrackColor = NoctuaPalette.ObsidianElevated
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -478,7 +479,7 @@ fun ThreatVideoPlayerSheet(
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = colors.accent,
-                            contentColor = Color(0xFF0B1220)
+                            contentColor = NoctuaPalette.ObsidianBase
                         )
                     ) {
                         Icon(
@@ -517,7 +518,7 @@ fun ThreatVideoPlayerSheet(
                         ),
                         colors = ButtonDefaults.outlinedButtonColors(
                             containerColor = if (isMuted) Color.Transparent else colors.accentSurface,
-                            contentColor = if (isMuted) Color(0xFFE2E8F0) else colors.accent
+                            contentColor = if (isMuted) NoctuaPalette.InkPrimary else colors.accent
                         )
                     ) {
                         Icon(
@@ -537,21 +538,21 @@ fun ThreatVideoPlayerSheet(
                     Text(
                         text = "${formatMs(currentMs)} / ${formatMs(durationMs)}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFF94A3B8)
+                        color = NoctuaPalette.InkSecondary
                     )
                 }
                 if (lang == AppLanguage.ENGLISH) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Color(0xFF0F172A))
-                            .border(1.dp, colors.surfaceBorder.copy(alpha = 0.5f))
+                            .background(NoctuaPalette.ObsidianElevated)
+                            .border(1.dp, NoctuaPalette.HairlineBorder)
                             .padding(horizontal = 12.dp, vertical = 7.dp)
                     ) {
                         Text(
                             text = "Video narration is in Spanish · Complete English guide below",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFF94A3B8)
+                            color = NoctuaPalette.InkSecondary
                         )
                     }
                 }
@@ -568,7 +569,7 @@ fun ThreatVideoPlayerSheet(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = tr("¿QUÉ ES EN PALABRAS SIMPLES?", "WHAT IS IT IN SIMPLE WORDS?"),
+                    text = tr("¿Qué es en palabras simples?", "What is it in simple words?"),
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp),
                     color = colors.accent
                 )
@@ -610,7 +611,7 @@ fun ThreatVideoPlayerSheet(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = tr("¿POR QUÉ IMPORTA Y QUÉ RIESGOS TIENE?", "WHY DOES IT MATTER & RISKS?"),
+                    text = tr("¿Por qué importa y qué riesgos tiene?", "Why does it matter & risks?"),
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp),
                     color = colors.securityRed
                 )
@@ -652,7 +653,7 @@ fun ThreatVideoPlayerSheet(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = tr("¿CÓMO PROTEGERTE EN ANDROID?", "HOW TO PROTECT YOURSELF ON ANDROID?"),
+                    text = tr("¿Cómo protegerte en Android?", "How to protect yourself on Android?"),
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp),
                     color = colors.securityGreen
                 )

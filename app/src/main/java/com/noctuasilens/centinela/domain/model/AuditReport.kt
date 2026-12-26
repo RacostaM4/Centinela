@@ -15,7 +15,10 @@ data class AuditReport(
         get() = checks.size
 
     val passedChecks: Int
-        get() = checks.count { it.status == CheckStatus.SECURE }
+        get() = checks.count { it.isProtected }
+
+    val pendingChecks: Int
+        get() = checks.count { it.isPending }
 
     val warningChecks: Int
         get() = checks.count { it.status == CheckStatus.WARNING }

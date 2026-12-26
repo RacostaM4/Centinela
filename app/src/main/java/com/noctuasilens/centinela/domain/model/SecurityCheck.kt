@@ -98,4 +98,10 @@ data class SecurityCheck(
     val resolvedEarnedPoints: Int
         get() = (earnedPoints ?: if (status == CheckStatus.SECURE) pointsWeight else 0)
             .coerceIn(0, pointsWeight.coerceAtLeast(1))
+
+    val isProtected: Boolean
+        get() = status == CheckStatus.SECURE
+
+    val isPending: Boolean
+        get() = !isProtected
 }

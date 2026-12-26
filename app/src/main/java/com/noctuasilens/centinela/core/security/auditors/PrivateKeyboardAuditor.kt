@@ -180,7 +180,7 @@ class PrivateKeyboardAuditor : SecurityAuditor {
 
         return SecurityCheck(
             id = checkId,
-            title = trSync("Teclado Privado Offline", "Private Offline Keyboard"),
+            title = trSync("Teclado offline", "Offline keyboard"),
             shortDescription = shortDesc,
             status = status,
             technicalDetails = techDetails,

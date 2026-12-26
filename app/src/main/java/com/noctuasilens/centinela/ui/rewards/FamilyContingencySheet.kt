@@ -104,7 +104,7 @@ fun FamilyContingencySheet(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = tr("MENTORÍA · NIVEL GRAN BÚHO", "MENTORSHIP · GRAND OWL LEVEL"),
+                text = tr("Mentoría · Nivel Gran Búho", "Mentorship · Grand Owl Level"),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                 color = colors.accent
             )
