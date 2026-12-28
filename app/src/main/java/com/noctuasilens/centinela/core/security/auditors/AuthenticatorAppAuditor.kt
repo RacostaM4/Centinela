@@ -20,6 +20,18 @@ class AuthenticatorAppAuditor : SecurityAuditor {
 
     private fun buildBaseOptions(): List<RecommendedAppOption> = listOf(
         RecommendedAppOption(
+            name = trSync("Pulso (Noctua Security)", "Pulso (Noctua Security)"),
+            packageNames = listOf("com.noctuasilens.autenticador"),
+            points = 9,
+            tierLabel = trSync("Oficial Noctua · +9 pts", "Noctua Official · +9 pts"),
+            reason = trSync(
+                "Autenticador 2FA oficial de Noctua: 100% offline sin permiso INTERNET, bóveda cifrada AES-256-GCM, TOTP/HOTP y portapapeles con auto-limpieza.",
+                "Official Noctua 2FA authenticator: 100% offline with zero INTERNET permission, AES-256-GCM encrypted vault, TOTP/HOTP, and auto-clearing clipboard."
+            ),
+            storeUrl = "https://github.com/RacostaM4/Pulso",
+            storeLabel = "GitHub"
+        ),
+        RecommendedAppOption(
             name = "Aegis Authenticator",
             packageNames = listOf("com.beemdevelopment.aegis"),
             points = 9,
@@ -81,8 +93,8 @@ class AuthenticatorAppAuditor : SecurityAuditor {
         ),
         stepByStepFix = listOf(
             trSync(
-                "Instala una app autenticadora 2FA de código abierto y confiable (recomendadas: Aegis Authenticator, Ente Auth o 2FAS Auth).",
-                "Install a trusted open-source 2FA authenticator app (recommended: Aegis Authenticator, Ente Auth, or 2FAS Auth)."
+                "Instala una app autenticadora 2FA de código abierto y confiable (recomendadas: Pulso de Noctua, Aegis Authenticator, Ente Auth o 2FAS Auth).",
+                "Install a trusted open-source 2FA authenticator app (recommended: Noctua Pulso, Aegis Authenticator, Ente Auth, or 2FAS Auth)."
             ),
             trSync(
                 "Entra a la configuración de seguridad de tus cuentas críticas (correo principal, bancos, redes sociales, GitHub).",

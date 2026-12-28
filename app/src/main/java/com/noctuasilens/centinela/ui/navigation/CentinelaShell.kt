@@ -212,8 +212,8 @@ fun CentinelaShell(
             NoctuaAboutConfig(
                 brand = NoctuaAppBrand.CENTINELA,
                 appName = "Centinela",
-                versionName = "0.3.2-beta",
-                versionCode = 5,
+                versionName = "0.3.3-beta",
+                versionCode = 6,
                 securityBadgeEs = "Nivel 1 · 100% On-Device · 0 permisos de red",
                 securityBadgeEn = "Level 1 · 100% On-Device · 0 network permissions",
                 supportEmail = "soporte-centinela@noctuasecurity.org",

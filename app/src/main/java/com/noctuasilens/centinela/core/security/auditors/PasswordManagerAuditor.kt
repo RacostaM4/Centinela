@@ -23,6 +23,18 @@ class PasswordManagerAuditor : SecurityAuditor {
 
     private fun buildBaseOptions(): List<RecommendedAppOption> = listOf(
         RecommendedAppOption(
+            name = trSync("Garras (Noctua Security)", "Garras (Noctua Security)"),
+            packageNames = listOf("com.noctuasilens.claves"),
+            points = 9,
+            tierLabel = trSync("Oficial Noctua · +9 pts", "Noctua Official · +9 pts"),
+            reason = trSync(
+                "Gestor de contraseñas oficial de Noctua: 100% offline sin permiso INTERNET, cifrado AES-256-GCM, Autofill nativo anti-phishing y generador criptográfico.",
+                "Official Noctua password manager: 100% offline with zero INTERNET permission, AES-256-GCM encryption, anti-phishing native Autofill, and cryptographic generator."
+            ),
+            storeUrl = "https://github.com/RacostaM4/Garras",
+            storeLabel = "GitHub"
+        ),
+        RecommendedAppOption(
             name = trSync("KeePassDX (Bóveda Local)", "KeePassDX (Local Vault)"),
             packageNames = listOf(
                 "com.kunzisoft.keepass.free",
@@ -75,8 +87,8 @@ class PasswordManagerAuditor : SecurityAuditor {
         ),
         stepByStepFix = listOf(
             trSync(
-                "Instala un gestor de contraseñas auditado y confiable (por ejemplo Bitwarden, Proton Pass o KeePassDX para bóveda 100% local).",
-                "Install a trusted, audited password manager (such as Bitwarden, Proton Pass, or KeePassDX for a 100% local vault)."
+                "Instala un gestor de contraseñas auditado y confiable (por ejemplo Garras de Noctua, KeePassDX, Bitwarden o Proton Pass).",
+                "Install a trusted, audited password manager (such as Noctua Garras, KeePassDX, Bitwarden, or Proton Pass)."
             ),
             trSync(
                 "Abre Ajustes → Contraseñas y cuentas (o Sistema → Servicio de autocompletado).",
