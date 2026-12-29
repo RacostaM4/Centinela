@@ -34,4 +34,17 @@
     <string name="check_encrypted_backup">Encrypted backup</string>
     <string name="about_and_support_title">About &amp; Support</string>
     <string name="about_and_support_subtitle">Local diagnostics, FAQ, privacy &amp; contact.</string>
+    <string name="widget_posture_name">Centinela · Posture</string>
+    <string name="widget_posture_title">Centinela Posture</string>
+    <string name="widget_posture_no_audit">Not audited</string>
+    <string name="tile_audit_label">Audit</string>
+    <string name="shortcut_audit_short">Run Audit</string>
+    <string name="shortcut_audit_long">Run local device security audit</string>
+    <string name="shortcut_travel_short">Travel Mode</string>
+    <string name="shortcut_travel_long">Open Travel / Border hardening checklist</string>
+    <string name="tools_section_title">Local tools</string>
+    <string name="apk_inspector_title">APK Inspector</string>
+    <string name="apk_inspector_subtitle">Inspect permissions, SHA-256 signature &amp; risk offline.</string>
+    <string name="travel_mode_title">Travel / Border Mode</string>
+    <string name="travel_mode_subtitle">Hardening checklist before traveling or repairs.</string>
 </resources>

@@ -4,6 +4,7 @@ import android.content.Context
 import com.noctuasilens.centinela.core.i18n.AppLanguage
 import com.noctuasilens.centinela.core.i18n.AppLocale
 import com.noctuasilens.centinela.core.i18n.trSync
+import com.noctuasilens.centinela.widget.CentinelaPostureWidget
 import com.noctuasilens.core.design.designsystem.NoctuaPersonality
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -53,7 +54,8 @@ data class UserProgress(
 
 class AppPreferences(context: Context) {
 
-    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     private val _settings = MutableStateFlow(readSettings())
     val settings: StateFlow<UserSettings> = _settings.asStateFlow()
@@ -130,10 +132,14 @@ class AppPreferences(context: Context) {
 
         prefs.edit()
             .putInt(KEY_HIGHEST_COMPLETED_RANK, newHighestCompleted)
+            .putInt(KEY_LATEST_RANK_LEVEL, completedRankLevel)
+            .putInt(KEY_LATEST_SCORE, securityScore)
             .putInt(KEY_BEST_SCORE, newBest)
             .putLong(KEY_LAST_AUDIT, timestamp)
             .putStringSet(KEY_AUDIT_DAYS, updatedDays)
             .apply()
+
+        CentinelaPostureWidget.updateAllWidgets(appContext)
 
         // Si tenía activo un tema Pro de un nivel aún no completado al 100%, regresa a DARK
         val activeTheme = _settings.value.themeMode
@@ -171,6 +177,8 @@ class AppPreferences(context: Context) {
         const val KEY_ONBOARDING_DONE = "onboarding_done"
         const val KEY_LANGUAGE = "app_language"
         const val KEY_HIGHEST_COMPLETED_RANK = "highest_completed_rank_v2"
+        const val KEY_LATEST_RANK_LEVEL = "latest_rank_level"
+        const val KEY_LATEST_SCORE = "latest_security_score"
         const val KEY_BEST_SCORE = "best_security_score"
         const val KEY_LAST_AUDIT = "last_audit_timestamp"
         const val KEY_AUDIT_DAYS = "audit_days_set"

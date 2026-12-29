@@ -34,4 +34,17 @@
     <string name="check_encrypted_backup">Respaldo cifrado</string>
     <string name="about_and_support_title">Acerca de y Soporte</string>
     <string name="about_and_support_subtitle">Diagnóstico local, FAQ, privacidad y contacto.</string>
+    <string name="widget_posture_name">Centinela · Postura</string>
+    <string name="widget_posture_title">Postura Centinela</string>
+    <string name="widget_posture_no_audit">Sin auditar</string>
+    <string name="tile_audit_label">Auditar</string>
+    <string name="shortcut_audit_short">Auditar ahora</string>
+    <string name="shortcut_audit_long">Ejecutar auditoría de seguridad local</string>
+    <string name="shortcut_travel_short">Modo Viaje</string>
+    <string name="shortcut_travel_long">Abrir checklist de Modo Viaje / Frontera</string>
+    <string name="tools_section_title">Herramientas locales</string>
+    <string name="apk_inspector_title">Inspector APK</string>
+    <string name="apk_inspector_subtitle">Analiza permisos, firma SHA-256 y riesgo offline.</string>
+    <string name="travel_mode_title">Modo Viaje / Frontera</string>
+    <string name="travel_mode_subtitle">Checklist de endurecimiento antes de viajar o reparar.</string>
 </resources>

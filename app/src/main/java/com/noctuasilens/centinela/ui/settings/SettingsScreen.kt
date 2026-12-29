@@ -26,6 +26,11 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -38,16 +43,22 @@ import com.noctuasilens.centinela.data.preferences.ThemeMode
 import com.noctuasilens.centinela.data.preferences.UserSettings
 import com.noctuasilens.centinela.domain.model.UserRank
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
+import com.noctuasilens.core.crypto.AndroidKeyStoreProvider
+import com.noctuasilens.core.crypto.HardwareSecurityTier
 import com.noctuasilens.core.design.NoctuaThemeTokens
 import com.noctuasilens.core.design.designsystem.NoctuaGroupedSurface
+import com.noctuasilens.core.design.designsystem.NoctuaHardwareSecurityBadge
 import com.noctuasilens.core.design.designsystem.NoctuaListRow
 import com.noctuasilens.core.design.designsystem.NoctuaPersonality
 import com.noctuasilens.core.design.designsystem.NoctuaPersonalitySelector
 import com.noctuasilens.core.design.designsystem.NoctuaSectionHeader
+import com.noctuasilens.core.design.designsystem.NoctuaSecurityBadgeLevel
 import com.noctuasilens.core.design.designsystem.NoctuaSegmentedFilter
 import com.noctuasilens.core.design.designsystem.NoctuaSurfaceDivider
 import com.noctuasilens.core.design.designsystem.noctuaPressScale
 import com.noctuasilens.core.design.designsystem.rememberNoctuaHaptics
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun SettingsScreen(
@@ -68,7 +79,21 @@ fun SettingsScreen(
     val shapes = NoctuaThemeTokens.shapes
     val context = LocalContext.current
     val lang = LocalAppLanguage.current
+    val isEnglish = lang == AppLanguage.ENGLISH
     val haptics = rememberNoctuaHaptics()
+    var badgeLevel by remember { mutableStateOf(NoctuaSecurityBadgeLevel.UNKNOWN) }
+    LaunchedEffect(context) {
+        val tier = withContext(Dispatchers.IO) {
+            runCatching { AndroidKeyStoreProvider.detectDeviceHardwareTier(context) }
+                .getOrDefault(HardwareSecurityTier.UNKNOWN)
+        }
+        badgeLevel = when (tier) {
+            HardwareSecurityTier.STRONGBOX -> NoctuaSecurityBadgeLevel.STRONGBOX
+            HardwareSecurityTier.TEE_HARDWARE -> NoctuaSecurityBadgeLevel.TEE_HARDWARE
+            HardwareSecurityTier.SOFTWARE -> NoctuaSecurityBadgeLevel.SOFTWARE
+            HardwareSecurityTier.UNKNOWN -> NoctuaSecurityBadgeLevel.UNKNOWN
+        }
+    }
     val baseThemes = listOf(ThemeMode.SYSTEM, ThemeMode.DARK, ThemeMode.LIGHT)
     val proThemes = ThemeMode.entries.filter { it.isProTheme }
 
@@ -339,7 +364,12 @@ fun SettingsScreen(
                             style = MaterialTheme.typography.titleMedium,
                             color = colors.textPrimary
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
+                        NoctuaHardwareSecurityBadge(
+                            level = badgeLevel,
+                            isEnglish = isEnglish
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = tr(
                                 "Todas las preferencias se guardan exclusivamente en este dispositivo. Centinela no solicita permisos de red ni envía información externa.",

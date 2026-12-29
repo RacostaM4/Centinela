@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.FlightTakeoff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,6 +46,7 @@ import com.noctuasilens.centinela.ui.dashboard.components.SecurityCheckRow
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
 import com.noctuasilens.core.design.NoctuaThemeTokens
 import com.noctuasilens.core.design.designsystem.NoctuaGroupedSurface
+import com.noctuasilens.core.design.designsystem.NoctuaListRow
 import com.noctuasilens.core.design.designsystem.NoctuaMotion
 import com.noctuasilens.core.design.designsystem.NoctuaPersonality
 import com.noctuasilens.core.design.designsystem.NoctuaSectionHeader
@@ -114,7 +118,9 @@ fun DashboardScreen(
     uiState: DashboardUiState,
     onRemedyClick: (Context, RemedyAction.OpenSettings) -> Unit,
     modifier: Modifier = Modifier,
-    listState: LazyListState = rememberLazyListState()
+    listState: LazyListState = rememberLazyListState(),
+    onOpenApkInspector: () -> Unit = {},
+    onOpenTravelMode: () -> Unit = {}
 ) {
     val colors = CentinelaThemeTokens.colors
     val spacing = NoctuaThemeTokens.spacing
@@ -265,6 +271,40 @@ fun DashboardScreen(
                             badgeColors = filterBadgeColors,
                             modifier = Modifier.noctuaSpotlightTarget("spotlight_filters")
                         )
+                    }
+
+                    item(key = "local_tools") {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            NoctuaSectionHeader(
+                                title = tr("Herramientas locales", "Local tools")
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            NoctuaGroupedSurface {
+                                NoctuaListRow(
+                                    title = tr("Inspector APK", "APK Inspector"),
+                                    subtitle = tr(
+                                        "Analiza permisos, firma SHA-256 y riesgo offline.",
+                                        "Inspect permissions, SHA-256 signature & risk offline."
+                                    ),
+                                    icon = Icons.Outlined.Description,
+                                    iconTint = colors.accent,
+                                    hapticOnClick = true,
+                                    onClick = onOpenApkInspector
+                                )
+                                NoctuaSurfaceDivider(startIndent = 50.dp)
+                                NoctuaListRow(
+                                    title = tr("Modo Viaje / Frontera", "Travel / Border Mode"),
+                                    subtitle = tr(
+                                        "Checklist de endurecimiento antes de viajar o reparar.",
+                                        "Hardening checklist before traveling or repairs."
+                                    ),
+                                    icon = Icons.Outlined.FlightTakeoff,
+                                    iconTint = colors.accent,
+                                    hapticOnClick = true,
+                                    onClick = onOpenTravelMode
+                                )
+                            }
+                        }
                     }
 
                     groupedBySection.forEachIndexed { groupIndex, (section, checks) ->

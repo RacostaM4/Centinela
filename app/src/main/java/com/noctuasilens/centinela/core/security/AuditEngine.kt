@@ -6,7 +6,9 @@ import com.noctuasilens.centinela.core.security.auditors.AdbAuditor
 import com.noctuasilens.centinela.core.security.auditors.AuditStreakAuditor
 import com.noctuasilens.centinela.core.security.auditors.AuthenticatorAppAuditor
 import com.noctuasilens.centinela.core.security.auditors.AutoLockTimeoutAuditor
+import com.noctuasilens.centinela.core.security.auditors.BuildSignatureAuditor
 import com.noctuasilens.centinela.core.security.auditors.EncryptedStorageAuditor
+import com.noctuasilens.centinela.core.security.auditors.HardwareKeystoreAuditor
 import com.noctuasilens.centinela.core.security.auditors.LockscreenPrivacyAuditor
 import com.noctuasilens.centinela.core.security.auditors.PasswordManagerAuditor
 import com.noctuasilens.centinela.core.security.auditors.PrivateBrowserAuditor
@@ -14,6 +16,7 @@ import com.noctuasilens.centinela.core.security.auditors.PrivateDnsAuditor
 import com.noctuasilens.centinela.core.security.auditors.PrivateKeyboardAuditor
 import com.noctuasilens.centinela.core.security.auditors.ScreenLockAuditor
 import com.noctuasilens.centinela.core.security.auditors.SecurityPatchAuditor
+import com.noctuasilens.centinela.core.security.auditors.SecurityPatchFreshnessAuditor
 import com.noctuasilens.centinela.core.security.auditors.SensitivePermissionsAuditor
 import com.noctuasilens.centinela.core.security.auditors.StorageEncryptionAuditor
 import com.noctuasilens.centinela.core.security.auditors.SystemIntegrityAuditor
@@ -31,7 +34,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Motor central de auditoría on-device.
- * Orquesta los 19 chequeos nativos y calcula el rango mediante puntuación global ponderada por riesgo.
+ * Orquesta los 22 chequeos nativos y calcula el rango mediante puntuación global ponderada por riesgo.
  */
 class AuditEngine(
     private val auditors: List<SecurityAuditor> = listOf(
@@ -47,13 +50,16 @@ class AuditEngine(
         PrivateKeyboardAuditor(),
         SensitivePermissionsAuditor(),
         PasswordManagerAuditor(),
-        // Nivel 3: Vigilante (Tránsito, 2FA, almacenamiento cifrado y control de instalación)
+        // Nivel 3: Vigilante (Tránsito, 2FA, almacenamiento cifrado, instalación y cadencia de parche)
         VpnTunnelAuditor(),
         AuthenticatorAppAuditor(),
         EncryptedStorageAuditor(),
         UnknownSourcesAuditor(),
-        // Nivel 4: Centinela (Integridad y superficie de ataque)
+        SecurityPatchFreshnessAuditor(),
+        // Nivel 4: Centinela (Integridad, hardware criptográfico, firma y superficie de ataque)
         SystemIntegrityAuditor(),
+        HardwareKeystoreAuditor(),
+        BuildSignatureAuditor(),
         LockscreenPrivacyAuditor(),
         WirelessSurfaceAuditor(),
         // Nivel 5: Gran Búho (Anti-spyware avanzado y hábito continuo)

@@ -46,10 +46,16 @@ class MainActivity : ComponentActivity() {
                     personality = userSettings.personality
                 ) {
                     var showSplash by rememberSaveable {
-                        mutableStateOf(userSettings.showSplashOnLaunch)
+                        mutableStateOf(
+                            userSettings.showSplashOnLaunch &&
+                                intent?.getStringExtra(CentinelaApp.EXTRA_SHORTCUT_ACTION) == null
+                        )
                     }
                     var replayGuideActive by rememberSaveable { mutableStateOf(false) }
                     var pendingSpotlightTour by rememberSaveable { mutableStateOf(false) }
+                    var pendingShortcutAction by rememberSaveable {
+                        mutableStateOf(intent?.getStringExtra(CentinelaApp.EXTRA_SHORTCUT_ACTION))
+                    }
 
                     val stage = when {
                         showSplash -> 0
@@ -89,7 +95,9 @@ class MainActivity : ComponentActivity() {
                                 onReplayGuide = { replayGuideActive = true },
                                 onResetDefaults = appPreferences::resetDefaults,
                                 startSpotlightTour = pendingSpotlightTour,
-                                onSpotlightTourConsumed = { pendingSpotlightTour = false }
+                                onSpotlightTourConsumed = { pendingSpotlightTour = false },
+                                pendingShortcutAction = pendingShortcutAction,
+                                onShortcutActionConsumed = { pendingShortcutAction = null }
                             )
                         }
                     }

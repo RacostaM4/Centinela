@@ -58,9 +58,12 @@ import com.noctuasilens.centinela.domain.model.UserRank
 import com.noctuasilens.centinela.ui.dashboard.DashboardScreen
 import com.noctuasilens.centinela.ui.dashboard.DashboardUiState
 import com.noctuasilens.centinela.ui.dashboard.DashboardViewModel
+import com.noctuasilens.centinela.CentinelaApp
 import com.noctuasilens.centinela.ui.guide.GuideScreen
 import com.noctuasilens.centinela.ui.ranks.RanksScreen
 import com.noctuasilens.centinela.ui.settings.SettingsScreen
+import com.noctuasilens.centinela.ui.tools.ApkInspectorSheet
+import com.noctuasilens.centinela.ui.tools.TravelModeSheet
 import com.noctuasilens.centinela.ui.theme.CentinelaThemeTokens
 import com.noctuasilens.core.design.NoctuaThemeTokens
 import com.noctuasilens.core.design.designsystem.LocalNoctuaSpotlightController
@@ -97,6 +100,8 @@ fun CentinelaShell(
     onResetDefaults: () -> Unit,
     startSpotlightTour: Boolean = false,
     onSpotlightTourConsumed: () -> Unit = {},
+    pendingShortcutAction: String? = null,
+    onShortcutActionConsumed: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = CentinelaThemeTokens.colors
@@ -106,8 +111,29 @@ fun CentinelaShell(
     var selectedTab by rememberSaveable { mutableStateOf(CentinelaTab.AUDIT) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
+    var showApkInspector by rememberSaveable { mutableStateOf(false) }
+    var showTravelMode by rememberSaveable { mutableStateOf(false) }
     val uiState by dashboardViewModel.uiState.collectAsState()
     val isEnglish = LocalAppLanguage.current == AppLanguage.ENGLISH
+
+    LaunchedEffect(pendingShortcutAction) {
+        when (pendingShortcutAction) {
+            CentinelaApp.ACTION_TRAVEL_MODE -> {
+                selectedTab = CentinelaTab.AUDIT
+                showSettings = false
+                showAbout = false
+                showTravelMode = true
+                onShortcutActionConsumed()
+            }
+            CentinelaApp.ACTION_AUDIT -> {
+                selectedTab = CentinelaTab.AUDIT
+                showSettings = false
+                showAbout = false
+                dashboardViewModel.runAudit()
+                onShortcutActionConsumed()
+            }
+        }
+    }
 
     BackHandler(enabled = spotlightController.isActive) {
         spotlightController.dismiss()
@@ -212,8 +238,8 @@ fun CentinelaShell(
             NoctuaAboutConfig(
                 brand = NoctuaAppBrand.CENTINELA,
                 appName = "Centinela",
-                versionName = "0.3.3-beta",
-                versionCode = 6,
+                versionName = "0.4.0-beta",
+                versionCode = 7,
                 securityBadgeEs = "Nivel 1 · 100% On-Device · 0 permisos de red",
                 securityBadgeEn = "Level 1 · 100% On-Device · 0 network permissions",
                 supportEmail = "soporte-centinela@noctuasecurity.org",
@@ -226,7 +252,7 @@ fun CentinelaShell(
                     ),
                     NoctuaFaqItem(
                         "¿Cómo se calcula mi puntuación de seguridad?",
-                        "Se ponderan 19 controles reales en 5 áreas según su impacto real en tu seguridad (bloqueo, cifrado, DNS privado, permisos y más). Toca (i) en Auditoría para más detalles."
+                        "Se ponderan 22 controles reales en 5 áreas según su impacto real en tu seguridad (bloqueo, cifrado, Keystore hardware, firma de compilación, DNS privado y más). Toca (i) en Auditoría para más detalles."
                     ),
                     NoctuaFaqItem(
                         "¿Para qué se usa QUERY_ALL_PACKAGES?",
@@ -244,7 +270,7 @@ fun CentinelaShell(
                     ),
                     NoctuaFaqItem(
                         "How is my security score calculated?",
-                        "19 real checks across 5 areas are weighted by real-world impact (screen lock, encryption, private DNS, permissions, and more). Tap (i) in Audit for details."
+                        "22 real checks across 5 areas are weighted by real-world impact (screen lock, encryption, hardware Keystore, build signature, private DNS, and more). Tap (i) in Audit for details."
                     ),
                     NoctuaFaqItem(
                         "Why is QUERY_ALL_PACKAGES used?",
@@ -429,6 +455,8 @@ fun CentinelaShell(
                             CentinelaTab.AUDIT -> DashboardScreen(
                                 uiState = uiState,
                                 listState = dashboardListState,
+                                onOpenApkInspector = { showApkInspector = true },
+                                onOpenTravelMode = { showTravelMode = true },
                                 onRemedyClick = { context, action ->
                                     dashboardViewModel.executeRemedy(context, action)
                                 }
@@ -457,6 +485,14 @@ fun CentinelaShell(
                 nextLabel = tr("Siguiente", "Next"),
                 finishLabel = tr("¡Comenzar!", "Let's go!")
             )
+
+            if (showApkInspector) {
+                ApkInspectorSheet(onDismiss = { showApkInspector = false })
+            }
+
+            if (showTravelMode) {
+                TravelModeSheet(onDismiss = { showTravelMode = false })
+            }
         }
     }
 }

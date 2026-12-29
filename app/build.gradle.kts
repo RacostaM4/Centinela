@@ -15,8 +15,8 @@ android {
         applicationId = "com.noctuasilens.centinela"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "0.3.3-beta"
+        versionCode = 7
+        versionName = "0.4.0-beta"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -85,6 +85,8 @@ android {
 
 dependencies {
     implementation("com.noctuasilens.core:core-design:0.1.0")
+    implementation("com.noctuasilens.core:core-crypto:0.1.0")
+    implementation("com.noctuasilens.core:core-security:0.1.0")
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
