@@ -131,19 +131,30 @@ object WallpaperGenerator {
             )
         )
 
-        resolver.openOutputStream(uri)?.use { out ->
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-        } ?: error(
-            trSync(
-                "No se pudo escribir la imagen",
-                "Could not write image"
+        try {
+            val outStream = resolver.openOutputStream(uri) ?: error(
+                trSync(
+                    "No se pudo escribir la imagen",
+                    "Could not write image"
+                )
             )
-        )
+            outStream.use { out ->
+                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) {
+                    trSync(
+                        "No se pudo comprimir la imagen",
+                        "Could not compress image"
+                    )
+                }
+            }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            contentValues.clear()
-            contentValues.put(MediaStore.Images.Media.IS_PENDING, 0)
-            resolver.update(uri, contentValues, null, null)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                contentValues.clear()
+                contentValues.put(MediaStore.Images.Media.IS_PENDING, 0)
+                resolver.update(uri, contentValues, null, null)
+            }
+        } catch (e: Throwable) {
+            runCatching { resolver.delete(uri, null, null) }
+            throw e
         }
     }
 

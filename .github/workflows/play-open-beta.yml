@@ -6,11 +6,14 @@ on:
       release_status:
         description: "Play Store release status (draft or completed)"
         required: true
-        default: "completed"
+        default: "draft"
         type: choice
         options:
-          - completed
           - draft
+          - completed
+
+permissions:
+  contents: read
 
 jobs:
   build-and-publish-beta:
@@ -44,16 +47,31 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.PLAY_KEYSTORE_BASE64 }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > Centinela/release.keystore
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "${{ runner.temp }}/release.keystore"
 
-      - name: Build signed Release AAB
+      - name: Test, lint, and build signed Release AAB
         working-directory: Centinela
         env:
-          KEYSTORE_FILE: ${{ github.workspace }}/Centinela/release.keystore
+          KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
           KEYSTORE_PASSWORD: ${{ secrets.PLAY_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.PLAY_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.PLAY_KEY_PASSWORD }}
-        run: ./gradlew bundleRelease --no-daemon
+        run: ./gradlew testDebugUnitTest lintVitalRelease bundleRelease --no-daemon
+
+      - name: Verify merged release manifest has no INTERNET permission
+        working-directory: Centinela
+        run: |
+          MANIFEST="app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml"
+          if [ ! -f "$MANIFEST" ]; then
+            echo "::error::Merged release manifest not found at $MANIFEST"
+            exit 1
+          fi
+          if grep -q 'android\.permission\.INTERNET' "$MANIFEST"; then
+            echo "::error::Forbidden android.permission.INTERNET found in merged release manifest"
+            exit 1
+          fi
+          echo "Verified: no INTERNET permission in merged release manifest."
 
       - name: Upload AAB to Google Play (Open Beta / beta track)
         uses: r0adkll/upload-google-play@v1
@@ -64,3 +82,7 @@ jobs:
           track: beta
           status: ${{ inputs.release_status }}
           whatsNewDirectory: Centinela/fastlane/metadata/android/es-ES/changelogs
+
+      - name: Clean up release keystore
+        if: always()
+        run: rm -f "${{ runner.temp }}/release.keystore"

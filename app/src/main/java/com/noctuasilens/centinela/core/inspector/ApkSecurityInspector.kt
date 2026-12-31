@@ -1,5 +1,6 @@
 package com.noctuasilens.centinela.core.inspector
 
+import android.content.ContentResolver
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
@@ -22,12 +23,31 @@ object ApkSecurityInspector {
 
     private const val INTERNET_PERMISSION = "android.permission.INTERNET"
     private const val MAX_APK_BYTES = 500L * 1024L * 1024L // 500 MB safety cap
+    private const val MIN_FREE_SPACE_BUFFER_BYTES = 16L * 1024L * 1024L // 16 MB safety margin
+    private const val STALE_TEMP_MAX_AGE_MS = 60L * 60L * 1000L // 1 hour
+    private const val MAX_DISPLAY_NAME_LENGTH = 120
+    private const val TEMP_PREFIX = "centinela_inspect_"
+    private const val TEMP_SUFFIX = ".apk"
 
     suspend fun inspect(context: Context, uri: Uri): Result<ApkInspectionResult> =
         withContext(Dispatchers.IO) {
             runCatching {
+                require(uri.scheme == ContentResolver.SCHEME_CONTENT) {
+                    "Only content:// URIs are supported for APK inspection"
+                }
+
+                sweepStaleTempApks(context.cacheDir)
+
+                val estimatedBytes = resolveEstimatedSize(context, uri)
+                require(estimatedBytes <= MAX_APK_BYTES) {
+                    "Selected APK exceeds maximum safe inspection size (500 MB)"
+                }
+                require(hasSufficientCacheSpace(context.cacheDir.usableSpace, estimatedBytes)) {
+                    "Insufficient cache storage to inspect selected APK safely"
+                }
+
                 val displayName = resolveDisplayName(context, uri)
-                val tempFile = File.createTempFile("centinela_inspect_", ".apk", context.cacheDir)
+                val tempFile = File.createTempFile(TEMP_PREFIX, TEMP_SUFFIX, context.cacheDir)
                 try {
                     val input = context.contentResolver.openInputStream(uri)
                         ?: error("Unable to open selected APK stream")
@@ -57,7 +77,7 @@ object ApkSecurityInspector {
                     val requestsInternet = requested.contains(INTERNET_PERMISSION)
                     val dangerous = requested.filter { it in ApkRiskScorer.DANGEROUS_PERMISSIONS }
                     val isDebuggable = ((appInfo?.flags ?: 0) and ApplicationInfo.FLAG_DEBUGGABLE) != 0
-                    val certDigest = extractCertSha256(pkgInfo)
+                    val certDigest = extractCertSha256(pm, tempFile.absolutePath, pkgInfo)
                     val minSdk = appInfo?.minSdkVersion ?: 0
                     val targetSdk = appInfo?.targetSdkVersion ?: 0
                     val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -127,15 +147,30 @@ object ApkSecurityInspector {
         }
     }
 
-    private fun extractCertSha256(pkgInfo: PackageInfo): String? {
+    private fun extractCertSha256(
+        pm: PackageManager,
+        archivePath: String,
+        pkgInfo: PackageInfo
+    ): String? {
         val certBytes: ByteArray? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             val signingInfo = pkgInfo.signingInfo
-            val sigs = if (signingInfo?.hasMultipleSigners() == true) {
-                signingInfo.apkContentsSigners
+            if (signingInfo != null) {
+                val sig = if (signingInfo.hasMultipleSigners()) {
+                    signingInfo.apkContentsSigners?.firstOrNull()
+                } else {
+                    signingInfo.signingCertificateHistory?.lastOrNull()
+                }
+                sig?.toByteArray()
             } else {
-                signingInfo?.signingCertificateHistory
+                @Suppress("DEPRECATION")
+                val directLegacy = pkgInfo.signatures?.firstOrNull()?.toByteArray()
+                directLegacy ?: run {
+                    @Suppress("DEPRECATION")
+                    val legacyPkgInfo = getArchiveInfoCompat(pm, archivePath, PackageManager.GET_SIGNATURES)
+                    @Suppress("DEPRECATION")
+                    legacyPkgInfo?.signatures?.firstOrNull()?.toByteArray()
+                }
             }
-            sigs?.firstOrNull()?.toByteArray()
         } else {
             @Suppress("DEPRECATION")
             pkgInfo.signatures?.firstOrNull()?.toByteArray()
@@ -145,12 +180,71 @@ object ApkSecurityInspector {
         return digest.joinToString(":") { "%02X".format(it) }
     }
 
-    private fun resolveDisplayName(context: Context, uri: Uri): String {
+    internal fun sanitizeDisplayName(raw: String?): String {
+        if (raw.isNullOrBlank()) return "app.apk"
+        val cleaned = buildString(raw.length.coerceAtMost(MAX_DISPLAY_NAME_LENGTH)) {
+            for (ch in raw) {
+                if (length >= MAX_DISPLAY_NAME_LENGTH) break
+                val isBidi = ch in '\u202A'..'\u202E' ||
+                    ch in '\u2066'..'\u2069' ||
+                    ch == '\u200E' ||
+                    ch == '\u200F'
+                val isPathSeparator = ch == '/' || ch == '\\'
+                if (ch.isISOControl() || isBidi || isPathSeparator) continue
+                append(ch)
+            }
+        }.trim()
+        return cleaned.ifBlank { "app.apk" }
+    }
+
+    internal fun hasSufficientCacheSpace(
+        usableBytes: Long,
+        estimatedBytes: Long,
+        bufferBytes: Long = MIN_FREE_SPACE_BUFFER_BYTES
+    ): Boolean {
+        if (usableBytes <= 0L || estimatedBytes < 0L || bufferBytes < 0L) return false
+        val required = try {
+            Math.addExact(estimatedBytes, bufferBytes)
+        } catch (_: ArithmeticException) {
+            return false
+        }
+        return usableBytes > required
+    }
+
+    private fun sweepStaleTempApks(cacheDir: File) {
+        val now = System.currentTimeMillis()
+        runCatching {
+            cacheDir.listFiles { file ->
+                file.isFile &&
+                    file.name.startsWith(TEMP_PREFIX) &&
+                    file.name.endsWith(TEMP_SUFFIX) &&
+                    (now - file.lastModified()) > STALE_TEMP_MAX_AGE_MS
+            }?.forEach { stale ->
+                runCatching { stale.delete() }
+            }
+        }
+    }
+
+    private fun resolveEstimatedSize(context: Context, uri: Uri): Long {
         return runCatching {
+            context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)
+                ?.use { cursor ->
+                    if (cursor.moveToFirst() && !cursor.isNull(0)) {
+                        cursor.getLong(0).coerceAtLeast(0L)
+                    } else {
+                        0L
+                    }
+                }
+        }.getOrNull() ?: 0L
+    }
+
+    private fun resolveDisplayName(context: Context, uri: Uri): String {
+        val raw = runCatching {
             context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
                 ?.use { cursor ->
                     if (cursor.moveToFirst()) cursor.getString(0) else null
                 }
-        }.getOrNull()?.takeIf { it.isNotBlank() } ?: "app.apk"
+        }.getOrNull()
+        return sanitizeDisplayName(raw)
     }
 }

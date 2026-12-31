@@ -2,7 +2,6 @@ package com.noctuasilens.centinela.core.security.auditors
 
 import android.app.admin.DevicePolicyManager
 import android.content.Context
-import android.os.Build
 import android.os.storage.StorageManager
 import android.provider.Settings
 import com.noctuasilens.centinela.core.i18n.trSync
@@ -52,31 +51,26 @@ class StorageEncryptionAuditor : SecurityAuditor {
     )
 
     override suspend fun audit(context: Context): SecurityCheck {
-        var isEncrypted = false
-
-        val storageManager = context.getSystemService(Context.STORAGE_SERVICE) as? StorageManager
-        if (storageManager != null) {
-            try {
-                isEncrypted = storageManager.isEncrypted(context.filesDir)
-            } catch (_: Exception) {
-                // Fallback a DevicePolicyManager
+        val storageManagerResult: Boolean? = (context.getSystemService(Context.STORAGE_SERVICE) as? StorageManager)
+            ?.let { storageManager ->
+                try {
+                    storageManager.isEncrypted(context.filesDir)
+                } catch (_: Exception) {
+                    null
+                }
             }
-        }
 
-        if (!isEncrypted) {
-            val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
-            val status = dpm?.storageEncryptionStatus
-            isEncrypted = status == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE ||
-                status == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_DEFAULT_KEY ||
-                status == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_PER_USER
-        }
+        val dpmStatus: Int? = (context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager)
+            ?.let { dpm ->
+                try {
+                    dpm.storageEncryptionStatus
+                } catch (_: Exception) {
+                    null
+                }
+            }
 
-        if (!isEncrypted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            isEncrypted = true
-        }
-
-        return if (isEncrypted) {
-            SecurityCheck(
+        return when (resolveEncryptionVerdict(storageManagerResult, dpmStatus)) {
+            StorageEncryptionVerdict.ENCRYPTED -> SecurityCheck(
                 id = checkId,
                 title = trSync("Cifrado local", "Local encryption"),
                 shortDescription = trSync(
@@ -94,8 +88,7 @@ class StorageEncryptionAuditor : SecurityAuditor {
                 remedyAction = RemedyAction.None,
                 education = buildEducation()
             )
-        } else {
-            SecurityCheck(
+            StorageEncryptionVerdict.UNENCRYPTED -> SecurityCheck(
                 id = checkId,
                 title = trSync("Cifrado local", "Local encryption"),
                 shortDescription = trSync("Almacenamiento no cifrado.", "Unencrypted storage."),
@@ -113,6 +106,48 @@ class StorageEncryptionAuditor : SecurityAuditor {
                 ),
                 education = buildEducation()
             )
+            StorageEncryptionVerdict.UNVERIFIED -> SecurityCheck(
+                id = checkId,
+                title = trSync("Cifrado local", "Local encryption"),
+                shortDescription = trSync(
+                    "No se pudo verificar el cifrado del almacenamiento.",
+                    "Could not verify storage encryption status."
+                ),
+                status = CheckStatus.UNKNOWN,
+                technicalDetails = trSync(
+                    "El sistema operativo no devolvió un estado concluyente mediante StorageManager ni DevicePolicyManager. Revisa manualmente el apartado de Cifrado en Ajustes de Seguridad.",
+                    "The operating system did not return a conclusive status from StorageManager or DevicePolicyManager. Please verify Encryption manually in Security Settings."
+                ),
+                category = CheckCategory.STORAGE_ENCRYPTION,
+                rank = UserRank.POLLUELO,
+                pointsWeight = 10,
+                remedyAction = RemedyAction.OpenSettings(
+                    intentAction = Settings.ACTION_SECURITY_SETTINGS,
+                    label = trSync("Ajustes de Seguridad", "Security Settings")
+                ),
+                education = buildEducation()
+            )
         }
     }
+}
+
+internal enum class StorageEncryptionVerdict {
+    ENCRYPTED,
+    UNENCRYPTED,
+    UNVERIFIED
+}
+
+internal fun resolveEncryptionVerdict(
+    storageManagerResult: Boolean?,
+    dpmStatus: Int?
+): StorageEncryptionVerdict {
+    if (storageManagerResult == true) return StorageEncryptionVerdict.ENCRYPTED
+    val dpmEncrypted = dpmStatus == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE ||
+        dpmStatus == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_DEFAULT_KEY ||
+        dpmStatus == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_PER_USER
+    if (dpmEncrypted) return StorageEncryptionVerdict.ENCRYPTED
+    if (storageManagerResult == false || dpmStatus == DevicePolicyManager.ENCRYPTION_STATUS_INACTIVE) {
+        return StorageEncryptionVerdict.UNENCRYPTED
+    }
+    return StorageEncryptionVerdict.UNVERIFIED
 }

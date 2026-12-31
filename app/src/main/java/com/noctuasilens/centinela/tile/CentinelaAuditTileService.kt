@@ -39,6 +39,7 @@ class CentinelaAuditTileService : TileService() {
             )
             startActivityAndCollapse(pendingIntent)
         } else {
+            @Suppress("DEPRECATION")
             @SuppressLint("StartActivityAndCollapseDeprecated")
             startActivityAndCollapse(intent)
         }

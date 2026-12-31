@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">Centinela</string>
+    <string name="app_discreet_label">Notas</string>
     <string name="app_tagline">La sabiduría es tu mejor defensa</string>
     <string name="security_audit_title">Auditoría de Seguridad</string>
     <string name="action_recheck">Volver a auditar</string>

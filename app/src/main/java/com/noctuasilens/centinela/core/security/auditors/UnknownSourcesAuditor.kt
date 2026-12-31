@@ -1,6 +1,7 @@
 package com.noctuasilens.centinela.core.security.auditors
 
 import android.Manifest
+import android.app.AppOpsManager
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
@@ -76,6 +77,7 @@ class UnknownSourcesAuditor : SecurityAuditor {
             emptyList()
         }
 
+        val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as? AppOpsManager
         val installersEnabled = mutableListOf<String>()
 
         for (pkg in packages) {
@@ -88,8 +90,9 @@ class UnknownSourcesAuditor : SecurityAuditor {
 
             val index = requested.indexOf(Manifest.permission.REQUEST_INSTALL_PACKAGES)
             if (index >= 0) {
-                val isGranted = (flags.getOrNull(index) ?: 0) and PackageInfo.REQUESTED_PERMISSION_GRANTED != 0
-                if (isGranted) {
+                val manifestGranted =
+                    (flags.getOrNull(index) ?: 0) and PackageInfo.REQUESTED_PERMISSION_GRANTED != 0
+                if (isInstallPackagesAllowed(appOps, appInfo.uid, pkg.packageName, manifestGranted)) {
                     installersEnabled.add(appInfo.loadLabel(pm).toString())
                 }
             }
@@ -148,4 +151,48 @@ class UnknownSourcesAuditor : SecurityAuditor {
             )
         }
     }
+
+    private fun isInstallPackagesAllowed(
+        appOps: AppOpsManager?,
+        uid: Int,
+        packageName: String,
+        manifestGranted: Boolean
+    ): Boolean {
+        if (appOps == null) return manifestGranted
+        val mode = try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                @Suppress("DEPRECATION")
+                appOps.unsafeCheckOpNoThrow(
+                    OPSTR_REQUEST_INSTALL_PACKAGES,
+                    uid,
+                    packageName
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                appOps.checkOpNoThrow(
+                    OPSTR_REQUEST_INSTALL_PACKAGES,
+                    uid,
+                    packageName
+                )
+            }
+        } catch (_: SecurityException) {
+            return manifestGranted
+        } catch (_: Exception) {
+            return manifestGranted
+        }
+        return resolveInstallAppOpAllowed(mode, manifestGranted)
+    }
+
+    private companion object {
+        // Matches AOSP AppOpsManager.OPSTR_REQUEST_INSTALL_PACKAGES (@SystemApi in public android.jar)
+        const val OPSTR_REQUEST_INSTALL_PACKAGES = "android:request_install_packages"
+    }
 }
+
+internal fun resolveInstallAppOpAllowed(mode: Int, manifestGranted: Boolean): Boolean =
+    when (mode) {
+        AppOpsManager.MODE_ALLOWED, AppOpsManager.MODE_FOREGROUND -> true
+        AppOpsManager.MODE_IGNORED, AppOpsManager.MODE_ERRORED -> false
+        AppOpsManager.MODE_DEFAULT -> manifestGranted
+        else -> manifestGranted
+    }

@@ -41,3 +41,15 @@ play-service-account.json
 *.aab
 preview_videos/
 
+
+# Noctua Security — secretos, binarios y artefactos internos
+*.p12
+*.pfx
+.env
+.env.*
+.kotlin/
+GEMINI.md
+AGENTS.md
+.agent*/
+_agent*/
+CHANGELOG_PROXIMA_*.md

@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://racostam4.github.io data:; font-src 'self'; script-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta name="referrer" content="no-referrer" />
   <title>Aviso de Privacidad (LFPDPPP) · Centinela — Noctua Security</title>
   <meta name="description" content="Aviso de Privacidad Integral de Centinela by Noctua Security conforme a la LFPDPPP de México: procesamiento 100% on-device, sin telemetría, sin cuentas y sin servidores externos." />
   <meta property="og:title" content="Aviso de Privacidad · Centinela (Noctua Security)" />
@@ -78,6 +80,7 @@
               <li><code>QUERY_ALL_PACKAGES</code>: Lectura estrictamente local para detectar permisos anómalos, apps autenticadoras 2FA y permisos de instalación de fuentes desconocidas. La información jamás sale del dispositivo.</li>
               <li><code>MediaStore</code>: Se utiliza únicamente cuando el usuario solicita guardar en su galería local una Tarjeta de Rango o un Fondo de pantalla AMOLED.</li>
               <li><code>VIBRATE</code>: Retroalimentación háptica táctil discreta al completar auditorías o cambiar controles.</li>
+              <li><code>USE_BIOMETRIC</code> / <code>USE_FINGERPRINT</code>: Permisos fusionados de forma transitiva por la biblioteca oficial <code>androidx.biometric</code> (usada por <code>noctua-core</code>). Centinela no recopila ni almacena datos biométricos; cualquier validación ocurre exclusivamente en el hardware seguro del sistema operativo Android.</li>
             </ul>
           </article>
 

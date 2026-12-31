@@ -90,8 +90,21 @@ object ExifCleaner {
                     )
                 } ?: ExifInterface.ORIENTATION_NORMAL
 
+                val boundsOptions = BitmapFactory.Options().apply {
+                    inJustDecodeBounds = true
+                }
+                resolver.openInputStream(uri)?.use { stream ->
+                    BitmapFactory.decodeStream(stream, null, boundsOptions)
+                }
+                val decodeOptions = BitmapFactory.Options().apply {
+                    inSampleSize = calculateInSampleSize(
+                        width = boundsOptions.outWidth,
+                        height = boundsOptions.outHeight
+                    )
+                }
+
                 val decoded = resolver.openInputStream(uri)?.use { stream ->
-                    BitmapFactory.decodeStream(stream)
+                    BitmapFactory.decodeStream(stream, null, decodeOptions)
                 } ?: error(
                     trSync(
                         "No se pudo decodificar la imagen",
@@ -117,42 +130,92 @@ object ExifCleaner {
                     }
                 }
 
-                val outUri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-                    ?: error(
-                        trSync(
-                            "No se pudo crear la imagen limpia en la galería",
-                            "Could not create the clean image in the gallery"
+                val outUri = try {
+                    resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                        ?: error(
+                            trSync(
+                                "No se pudo crear la imagen limpia en la galería",
+                                "Could not create the clean image in the gallery"
+                            )
                         )
-                    )
-
-                resolver.openOutputStream(outUri)?.use { out ->
-                    cleanBitmap.compress(Bitmap.CompressFormat.JPEG, 95, out)
-                } ?: error(
-                    trSync(
-                        "No se pudo guardar la imagen limpia",
-                        "Could not save the clean image"
-                    )
-                )
-
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    values.clear()
-                    values.put(MediaStore.Images.Media.IS_PENDING, 0)
-                    resolver.update(outUri, values, null, null)
+                } catch (e: Throwable) {
+                    cleanBitmap.recycle()
+                    throw e
                 }
 
-                cleanBitmap.recycle()
+                try {
+                    val outStream = resolver.openOutputStream(outUri)
+                        ?: error(
+                            trSync(
+                                "No se pudo guardar la imagen limpia",
+                                "Could not save the clean image"
+                            )
+                        )
+                    outStream.use { out ->
+                        check(cleanBitmap.compress(Bitmap.CompressFormat.JPEG, 95, out)) {
+                            trSync(
+                                "No se pudo comprimir la imagen limpia",
+                                "Could not compress the clean image"
+                            )
+                        }
+                    }
+
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        values.clear()
+                        values.put(MediaStore.Images.Media.IS_PENDING, 0)
+                        resolver.update(outUri, values, null, null)
+                    }
+                } catch (e: Throwable) {
+                    runCatching { resolver.delete(outUri, null, null) }
+                    throw e
+                } finally {
+                    cleanBitmap.recycle()
+                }
+
                 fileName
             }
         }
 
+    internal const val MAX_IMAGE_DIMENSION = 4096
+
+    internal fun calculateInSampleSize(
+        width: Int,
+        height: Int,
+        maxDim: Int = MAX_IMAGE_DIMENSION
+    ): Int {
+        if (width <= 0 || height <= 0 || maxDim <= 0) return 1
+        var inSampleSize = 1
+        while (
+            ((width.toLong() + inSampleSize - 1L) / inSampleSize) > maxDim ||
+            ((height.toLong() + inSampleSize - 1L) / inSampleSize) > maxDim
+        ) {
+            if (inSampleSize >= Int.MAX_VALUE / 2) break
+            inSampleSize *= 2
+        }
+        return inSampleSize
+    }
+
     private fun applyOrientation(bitmap: Bitmap, orientation: Int): Bitmap {
-        val degrees = when (orientation) {
-            ExifInterface.ORIENTATION_ROTATE_90 -> 90f
-            ExifInterface.ORIENTATION_ROTATE_180 -> 180f
-            ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+        val matrix = Matrix()
+        when (orientation) {
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.setScale(-1f, 1f)
+            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.setRotate(180f)
+            ExifInterface.ORIENTATION_FLIP_VERTICAL -> {
+                matrix.setRotate(180f)
+                matrix.postScale(-1f, 1f)
+            }
+            ExifInterface.ORIENTATION_TRANSPOSE -> {
+                matrix.setRotate(90f)
+                matrix.postScale(-1f, 1f)
+            }
+            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.setRotate(90f)
+            ExifInterface.ORIENTATION_TRANSVERSE -> {
+                matrix.setRotate(-90f)
+                matrix.postScale(-1f, 1f)
+            }
+            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.setRotate(-90f)
             else -> return bitmap
         }
-        val matrix = Matrix().apply { postRotate(degrees) }
         return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
     }
 }
